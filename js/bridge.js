@@ -457,152 +457,172 @@ class Kit {
 }
 
 // ------------------------------------------------------------------ 5 wrap-around analog aerospace cockpit layouts
-function fighter(K) {
+// cramp: 1.0 = tiny cramped fighter/scout/shuttle, 0.5 = medium frigate/corvette, 0.0 = large cruiser/capital
+function fighter(K, _lux, cramp = 0.65) {
   const S = K.S;
-  // wide, high-visibility bubble canopy arch for unobstructed combat sightlines
-  const arch = [[-1.44, -0.38, -1.08], [-1.36, 0.24, -1.04], [-1.02, 0.78, -0.9], [-0.48, 1.04, -0.76], [0, 1.08, -0.7], [0.48, 1.04, -0.76], [1.02, 0.78, -0.9], [1.36, 0.24, -1.04], [1.44, -0.38, -1.08]];
-  K.tube('frame', arch, 0.042, 48);
-  K.tube('trim', arch.map(([x, y, z]) => [x * 0.97, y - 0.015, z + 0.04]), 0.016, 48);
-  K.tube('lit', arch.slice(1, -1).map(([x, y, z]) => [x * 0.95, y - 0.024, z + 0.048]), 0.0045, 36, S.accent.clone().multiplyScalar(0.55));
-  // high overhead breaker brow + yellow/black emergency canopy jettison yank handle
-  const brow = K.cons(0.86, 0.12, 0.1, [0, 0.95, -0.74], [0.75, 0, 0]);
-  K.breakerBank(brow, -0.35, -0.02, 8, 1, 0.046, 0.04, 11);
-  K.keys(brow, 0.1, -0.02, 5, 2, 0.042, 0.036, 0.018, (i, j) => (j === 1 && i < 2 ? S.warn : S.keys[i % 3]));
-  K.yankHandle([0, 0.87, -0.68], [0.35, 0, 0], 0.95);
+  const w = 1 - cramp * 0.22; // 0.78 on tiny fighters, 0.89 on frigates
+  const h = 1 - cramp * 0.2;  // 0.80 on tiny fighters, 0.90 on frigates
+  const zf = -0.92 + cramp * 0.08; // pulls canopy frame noticeably closer on small fighters
 
+  // Visible angled forward canopy window columns + overhead canopy bow arch (cramped & snug on small fighters!)
+  const arch = [
+    [-0.96 * w, -0.32, zf],
+    [-0.86 * w, 0.14 * h, zf + 0.02],
+    [-0.64 * w, 0.46 * h, zf + 0.06],
+    [-0.3 * w, 0.56 * h, zf + 0.1],
+    [0, 0.58 * h, zf + 0.11],
+    [0.3 * w, 0.56 * h, zf + 0.1],
+    [0.64 * w, 0.46 * h, zf + 0.06],
+    [0.86 * w, 0.14 * h, zf + 0.02],
+    [0.96 * w, -0.32, zf]
+  ];
+  K.tube('frame', arch, 0.036, 48);
+  K.tube('trim', arch.map(([x, y, z]) => [x * 0.97, y - 0.012, z + 0.03]), 0.014, 48);
+  K.tube('lit', arch.slice(1, -1).map(([x, y, z]) => [x * 0.955, y - 0.02, z + 0.038]), 0.004, 36, S.accent.clone().multiplyScalar(0.55));
+  // Twin prominent riveted forward window columns framing the combat viewport
   for (const s of [-1, 1]) {
-    K.handle([s * 0.96, 0.68, -0.88], [s * 1.18, 0.36, -0.98], 0.01, [-s * 0.03, -0.02, 0.045]);
-    K.rivets([s * 1.38, -0.32, -1.03], [s * 1.31, 0.22, -0.99], 6, 0.008, STD_BOLTS, s < 0 ? 3 : 7);
-    K.tube('frame', [[s * 1.44, -0.38, -1.08], [s * 1.38, -0.34, -0.45], [s * 1.24, -0.28, 0.28]], 0.044, 14);
-    K.cable([[s * 1.38, -0.32, -1.02], [s * 1.32, -0.26, -0.45], [s * 1.18, -0.22, 0.2]], 0.012, 3);
-    K.tube('lit', [[s * 1.36, -0.42, -1.02], [s * 1.3, -0.38, -0.48], [s * 1.18, -0.32, 0.14]], 0.006, 12);
+    K.bar('frame', [s * 0.84 * w, -0.3, zf - 0.02], [s * 0.62 * w, 0.46 * h, zf + 0.06], 0.056, 0.054);
+    K.bar('trim', [s * 0.81 * w, -0.28, zf + 0.01], [s * 0.6 * w, 0.44 * h, zf + 0.09], 0.02, 0.018);
+    K.rivets([s * 0.8 * w, -0.24, zf + 0.025], [s * 0.61 * w, 0.39 * h, zf + 0.1], 7, 0.007, STD_BOLTS, s < 0 ? 3 : 7);
+    K.handle([s * 0.72 * w, 0.24 * h, zf + 0.08], [s * 0.78 * w, -0.02, zf + 0.05], 0.009, [-s * 0.025, 0, 0.035]);
+    // side sill rails & cables wrapping tight around the pilot's shoulders
+    K.tube('frame', [[s * 0.96 * w, -0.32, zf], [s * 0.92 * w, -0.26, -0.38], [s * 0.86 * w, -0.22, 0.28]], 0.038, 14);
+    K.cable([[s * 0.92 * w, -0.26, zf + 0.04], [s * 0.88 * w, -0.2, -0.38], [s * 0.82 * w, -0.18, 0.2]], 0.011, 3);
+    K.tube('lit', [[s * 0.9 * w, -0.34, zf + 0.04], [s * 0.86 * w, -0.3, -0.4], [s * 0.8 * w, -0.26, 0.14]], 0.005, 12);
   }
+  // overhead canopy brow breaker bar & emergency jettison yank handle
+  const brow = K.cons(0.66 * w, 0.1, 0.08, [0, 0.52 * h, zf + 0.11], [0.68, 0, 0]);
+  K.breakerBank(brow, -0.24 * w, -0.015, 6, 1, 0.04, 0.036, 11);
+  K.keys(brow, 0.06 * w, -0.015, 4, 2, 0.036, 0.03, 0.016, (i, j) => (j === 1 && i < 2 ? S.warn : S.keys[i % 3]));
+  K.yankHandle([0, 0.45 * h, zf + 0.14], [0.32, 0, 0], 0.72);
 
-  // low center glare-shield brow (keeps downward dogfight view open!) + 3D Target/Nav Holo Emitter
-  K.box('panel', 0.92, 0.036, 0.32, [0, -0.38, -1.06], [-0.05, 0, 0]);
-  K.box('trim', 0.94, 0.02, 0.028, [0, -0.392, -0.905]);
-  K.bar('lit', [-0.44, -0.402, -0.908], [0.44, -0.402, -0.908], 0.006, 0.006);
-  K.rivets([-0.42, -0.382, -0.895], [0.42, -0.382, -0.895], 8, 0.007, STD_BOLTS, 11);
-  K.holoDish([0, -0.382, -0.96], 0.105);
+  // SEATED EYE-LEVEL GLARE SHIELD & 3D Target/Nav Holo Emitter (naturally at seated chest/chin line)
+  const cz = -0.9 + cramp * 0.06;
+  K.box('panel', 0.78 * w, 0.034, 0.28, [0, -0.26, cz - 0.06], [-0.05, 0, 0]);
+  K.box('trim', 0.8 * w, 0.018, 0.024, [0, -0.272, cz + 0.075]);
+  K.bar('lit', [-0.36 * w, -0.282, cz + 0.072], [0.36 * w, -0.282, cz + 0.072], 0.005, 0.005);
+  K.rivets([-0.34 * w, -0.262, cz + 0.082], [0.34 * w, -0.262, cz + 0.082], 8, 0.006, STD_BOLTS, 11);
+  K.holoDish([0, -0.262, cz + 0.01], 0.092);
 
-  // WRAP-AROUND COCKPIT POD 1 (CENTER): Defenses/Cap MFD + 3 Physical Analog Dial Gauges + Interactive Switch Bar
-  const cf = K.cons(0.76, 0.42, 0.1, [0, -0.58, -0.96], [-0.52, 0, 0]);
-  K.mfd(cf, 0, -0.02, 0.34, 0.23, 1, 3, true); // Defenses & Cap CRT
-  K.analogGauge(cf, -0.27, 0.04, 0.068, 'VEL', 'speed');
-  K.analogGauge(cf, -0.27, -0.1, 0.062, 'SHD', 'shield');
-  K.analogGauge(cf, 0.27, 0.04, 0.068, 'CAP', 'cap');
-  K.analogGauge(cf, 0.27, -0.1, 0.062, 'G-LD', 'gload');
-  K.switchRow(cf, -0.21, 0.155, 0.06, 0.92);
-  K.faceBolts(cf, 0, 0, 0.7, 0.36, STD_BOLTS, 5);
-  // lower center emergency ejection pull handle
-  K.yankHandle([0, -0.78, -0.76], [-0.35, 0, 0], 0.85);
+  // WRAP-AROUND COCKPIT POD 1 (CENTER, raised & angled squarely toward seated pilot)
+  const cf = K.cons(0.68, 0.36, 0.1, [0, -0.43, cz + 0.03], [-0.28, 0, 0]);
+  K.mfd(cf, 0, -0.015, 0.31, 0.21, 1, 3, true); // Defenses & Cap CRT
+  K.analogGauge(cf, -0.24, 0.045, 0.062, 'VEL', 'speed');
+  K.analogGauge(cf, -0.24, -0.088, 0.056, 'SHD', 'shield');
+  K.analogGauge(cf, 0.24, 0.045, 0.062, 'CAP', 'cap');
+  K.analogGauge(cf, 0.24, -0.088, 0.056, 'G-LD', 'gload');
+  K.switchRow(cf, -0.21, 0.135, 0.06, 0.86);
+  K.faceBolts(cf, 0, 0, 0.62, 0.31, STD_BOLTS, 5);
 
-  // WRAP-AROUND COCKPIT POD 2 (LEFT WING, steeply angled toward pilot): Radar + Target Telemetry + Physical Flip-Toggle Bank
-  K.box('panel', 0.68, 0.036, 0.3, [-0.66, -0.37, -0.84], [-0.06, 0.56, 0]);
-  K.box('trim', 0.68, 0.018, 0.026, [-0.61, -0.382, -0.71], [0, 0.56, 0]);
-  const lf = K.cons(0.68, 0.38, 0.1, [-0.66, -0.55, -0.78], [-0.46, 0.56, 0]);
-  K.mfd(lf, 0.09, 0.03, 0.34, 0.23, 0, 3, true);   // Live Tactical Radar
-  K.mfd(lf, -0.21, 0.03, 0.22, 0.21, 4, 2, true);  // Target Telemetry
-  K.toggleBank(lf, -0.02, -0.13, 0.048, 0.95);     // 4 live flipping toggle levers (FA, TUR, AB, WRP)
-  K.safetyGuard(lf, -0.25, -0.125, false, 0.95);
-  K.safetyGuard(lf, -0.2, -0.125, true, 0.95);
-  K.faceBolts(lf, 0, 0, 0.62, 0.32, STD_BOLTS, 13);
+  // WRAP-AROUND COCKPIT POD 2 (LEFT WING, tight & angled toward seated pilot)
+  const wx = 0.56 * w + 0.06;
+  K.box('panel', 0.58, 0.032, 0.26, [-wx, -0.25, cz + 0.1], [-0.05, 0.58, 0]);
+  K.box('trim', 0.58, 0.016, 0.022, [-wx + 0.04, -0.262, cz + 0.21], [0, 0.58, 0]);
+  const lf = K.cons(0.6, 0.35, 0.1, [-wx, -0.42, cz + 0.15], [-0.25, 0.58, 0]);
+  K.mfd(lf, 0.08, 0.03, 0.31, 0.2, 0, 3, true);   // Live Tactical Radar
+  K.mfd(lf, -0.18, 0.03, 0.19, 0.19, 4, 2, true); // Target Telemetry
+  K.toggleBank(lf, -0.02, -0.12, 0.044, 0.9);     // 4 live flipping toggle levers
+  K.safetyGuard(lf, -0.22, -0.115, false, 0.9);
+  K.safetyGuard(lf, -0.175, -0.115, true, 0.9);
+  K.faceBolts(lf, 0, 0, 0.54, 0.29, STD_BOLTS, 13);
 
-  // WRAP-AROUND COCKPIT POD 3 (RIGHT WING, steeply angled toward pilot): Flight/Nav + Weapons + Rotary Knobs & Breakers
-  K.box('panel', 0.68, 0.036, 0.3, [0.66, -0.37, -0.84], [-0.06, -0.56, 0]);
-  K.box('trim', 0.68, 0.018, 0.026, [0.61, -0.382, -0.71], [0, -0.56, 0]);
-  const rf = K.cons(0.68, 0.38, 0.1, [0.66, -0.55, -0.78], [-0.46, -0.56, 0]);
-  K.mfd(rf, -0.09, 0.03, 0.34, 0.23, 2, 3, true);  // Live Flight & Nav
-  K.mfd(rf, 0.21, 0.03, 0.22, 0.21, 3, 2, true);   // Live Weapons & Ord
-  K.breakerBank(rf, -0.22, -0.135, 6, 1, 0.042, 0.04, 29);
-  for (let i = 0; i < 3; i++) K.knob(rf, 0.12 + i * 0.06, -0.13, 0.02, 0.026);
-  K.faceBolts(rf, 0, 0, 0.62, 0.32, STD_BOLTS, 17);
+  // WRAP-AROUND COCKPIT POD 3 (RIGHT WING, tight & angled toward seated pilot)
+  K.box('panel', 0.58, 0.032, 0.26, [wx, -0.25, cz + 0.1], [-0.05, -0.58, 0]);
+  K.box('trim', 0.58, 0.016, 0.022, [wx - 0.04, -0.262, cz + 0.21], [0, -0.58, 0]);
+  const rf = K.cons(0.6, 0.35, 0.1, [wx, -0.42, cz + 0.15], [-0.25, -0.58, 0]);
+  K.mfd(rf, -0.08, 0.03, 0.31, 0.2, 2, 3, true);  // Live Flight & Nav
+  K.mfd(rf, 0.18, 0.03, 0.19, 0.19, 3, 2, true);  // Live Weapons & Ord
+  K.breakerBank(rf, -0.2, -0.12, 6, 1, 0.038, 0.036, 29);
+  for (let i = 0; i < 3; i++) K.knob(rf, 0.1 + i * 0.055, -0.115, 0.018, 0.024);
+  K.faceBolts(rf, 0, 0, 0.54, 0.29, STD_BOLTS, 17);
 
   // emergency ejection pull handle mounted on left glare-shield coaming (visible in combat view)
-  K.yankHandle([-0.52, -0.34, -0.84], [-0.25, 0.42, 0], 0.72);
+  K.yankHandle([-0.44 * w, -0.22, cz + 0.09], [-0.2, 0.42, 0], 0.65);
   // PROMINENTLY VISIBLE animated HOTAS Flight Stick (lower-right) & Twin Throttle + Power Sliders (lower-left)
-  K.throttleSpec = { pos: [-0.47, -0.43, -0.74], rot: [0.12, 0.38, 0], scale: 0.98 };
-  K.stickSpec = { pos: [0.46, -0.45, -0.74], rot: [0.06, -0.34, 0], scale: 1.0 };
-  K.pedalSpec = { y: -0.96, z: -0.9, spread: 0.2 };
+  K.throttleSpec = { pos: [-0.42 * w - 0.04, -0.36, cz + 0.22], rot: [0.1, 0.38, 0], scale: 0.92 };
+  K.stickSpec = { pos: [0.41 * w + 0.04, -0.38, cz + 0.22], rot: [0.06, -0.34, 0], scale: 0.94 };
+  K.pedalSpec = { y: -0.9, z: -0.84, spread: 0.18 };
 
-  // cockpit tub, side bolster consoles, seat, aft bulkhead
-  K.deck(-1.25, 1.25, -1.16, 0.72, -1.06, 0.34);
+  // snug cockpit tub, side bolster consoles, seat, aft bulkhead
+  const tubW = 0.96 * w + 0.14;
+  K.deck(-tubW, tubW, -1.08, 0.68, -0.96, 0.32);
   for (const s of [-1, 1]) {
-    K.wallX(s, 1.32, -1.16, 0.72, -1.06, -0.38, 0.36);
-    K.box('lit', 0.012, 0.008, 1.72, [s * 1.15, -1.04, -0.24], [0, 0, 0], null, S.accent.clone().multiplyScalar(0.65));
-    const sc = K.cons(0.36, 0.66, 0.08, [s * 0.84, -0.68, -0.14], [-Math.PI / 2, 0, 0]);
-    K.mfd(sc, 0, 0.14, 0.24, 0.18, s < 0 ? 7 : 5, 2, false);
-    K.breakerBank(sc, -0.1, -0.2, 4, 3, 0.065, 0.07, s < 0 ? 31 : 37);
-    K.box('panel', 0.34, 0.36, 0.64, [s * 0.84, -0.89, -0.14]);
-    K.vent(mat([s * 0.67, -0.88, -0.14], [0, -s * Math.PI / 2, 0]), 0, 0, 0.36, 0.14, 6);
+    K.wallX(s, tubW + 0.04, -1.08, 0.68, -0.96, -0.26, 0.34);
+    K.box('lit', 0.012, 0.008, 1.64, [s * (tubW - 0.08), -0.94, -0.2], [0, 0, 0], null, S.accent.clone().multiplyScalar(0.65));
+    const sc = K.cons(0.32, 0.62, 0.08, [s * (tubW - 0.26), -0.58, -0.1], [-Math.PI / 2, 0, 0]);
+    K.mfd(sc, 0, 0.12, 0.22, 0.16, s < 0 ? 7 : 5, 2, false);
+    K.breakerBank(sc, -0.09, -0.18, 4, 3, 0.058, 0.065, s < 0 ? 31 : 37);
+    K.box('panel', 0.3, 0.34, 0.6, [s * (tubW - 0.26), -0.79, -0.1]);
+    K.vent(mat([s * (tubW - 0.42), -0.78, -0.1], [0, -s * Math.PI / 2, 0]), 0, 0, 0.34, 0.13, 6);
   }
-  K.wallZ(-1.16, -1.32, 1.32, -1.06, -0.6, 0.35);
-  K.wallZ(0.72, -1.32, 1.32, -1.06, 0.55, 0.44);
-  K.tube('frame', arch.map(([x, y]) => [x * 0.9, y * 0.82 - 0.05, 0.65]), 0.045, 48);
-  K.seat(0, 0.42, -1.06, -0.62, 0.56);
+  K.wallZ(-1.08, -tubW, tubW, -0.96, -0.5, 0.34);
+  K.wallZ(0.68, -tubW, tubW, -0.96, 0.55, 0.42);
+  K.tube('frame', arch.map(([x, y]) => [x * 0.92, y * 0.88 - 0.02, 0.62]), 0.04, 48);
+  K.seat(0, 0.4, -0.96, -0.54, 0.52);
 }
 
-function command(K, lux) {
+function command(K, lux, cramp = 0.0) {
   const S = K.S;
-  // wide panoramic bridge windows (mullions pushed wide to ±1.55 / ±2.85, raised header for clear combat view)
-  for (const x of [-2.85, -1.55, 1.55, 2.85]) {
-    K.bar('frame', [x, -0.78, -2.45], [x * 1.04, 1.28, -2.8], 0.11, 0.15);
-    K.bar('trim', [x * 0.99, -0.74, -2.36], [x * 1.03, 1.22, -2.71], 0.035, 0.045);
-    K.rivets([x * 0.98, -0.65, -2.33], [x * 1.02, 1.12, -2.68], 8, 0.013, STD_BOLTS, Math.abs(Math.round(x * 10)));
+  const w = 1 - cramp * 0.16;
+  // Spacious capital bridge with clearly visible riveted armored window columns framing the 3-pane viewport
+  for (const x of [-2.45 * w, -1.26 * w, 1.26 * w, 2.45 * w]) {
+    K.bar('frame', [x, -0.76, -2.35], [x * 1.03, 1.14, -2.65], 0.12, 0.15);
+    K.bar('trim', [x * 0.99, -0.72, -2.26], [x * 1.02, 1.08, -2.56], 0.036, 0.045);
+    K.rivets([x * 0.98, -0.62, -2.23], [x * 1.01, 0.98, -2.53], 8, 0.013, STD_BOLTS, Math.abs(Math.round(x * 10)));
   }
-  K.bar('frame', [-3.6, 1.28, -2.8], [3.6, 1.28, -2.8], 0.22, 0.24);
-  K.bar('trim', [-3.5, 1.19, -2.69], [3.5, 1.19, -2.69], 0.05, 0.05);
-  K.bar('frame', [-3.6, -0.8, -2.45], [3.6, -0.8, -2.45], 0.2, 0.24);
-  K.bar('lit', [-3.4, 1.14, -2.72], [3.4, 1.14, -2.72], 0.018, 0.018);
-  K.bar('lit', [-3.4, -0.68, -2.4], [3.4, -0.68, -2.4], 0.012, 0.012, S.warn.clone().multiplyScalar(0.65));
+  K.bar('frame', [-3.4, 1.14, -2.65], [3.4, 1.14, -2.65], 0.22, 0.24);
+  K.bar('trim', [-3.3, 1.05, -2.54], [3.3, 1.05, -2.54], 0.05, 0.05);
+  K.bar('frame', [-3.4, -0.78, -2.35], [3.4, -0.78, -2.35], 0.2, 0.24);
+  K.bar('lit', [-3.2, 1.0, -2.57], [3.2, 1.0, -2.57], 0.018, 0.018);
+  K.bar('lit', [-3.2, -0.66, -2.3], [3.2, -0.66, -2.3], 0.012, 0.012, S.warn.clone().multiplyScalar(0.65));
 
-  // high overhead tactical annunciator bar + emergency override yank handle
-  const ov = K.cons(2.2, 0.16, 0.14, [0, 1.14, -1.78], [0.58, 0, 0]);
-  K.keys(ov, -0.92, -0.02, 14, 2, 0.14, 0.05, 0.026, (i, j) => (i === 6 || i === 7 ? S.warn : S.keys[(i + j) % 3]));
-  K.yankHandle([0, 1.02, -1.55], [0.35, 0, 0], 1.15);
-  K.box('panel', 7.4, 0.08, 3.0, [0, 1.4, -1.5]);
-  K.box('panel', 6.0, 0.08, 2.7, [0, 1.4, 1.35]);
-  for (const z of [-2.35, -1.75, -0.95, 0.6, 1.8]) K.box('frame', 6.6, 0.12, 0.1, [0, 1.34, z]);
-  for (const x of [-1.5, 0, 1.5]) {
-    K.box('lit', 0.055, 0.016, 2.5, [x, 1.36, -1.5], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
-    K.box('lit', 0.055, 0.016, 2.5, [x, 1.36, 1.35], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
+  // overhead tactical annunciator bar + emergency override yank handle
+  const ov = K.cons(2.1, 0.15, 0.14, [0, 1.02, -1.75], [0.58, 0, 0]);
+  K.keys(ov, -0.88, -0.02, 14, 2, 0.135, 0.05, 0.026, (i, j) => (i === 6 || i === 7 ? S.warn : S.keys[(i + j) % 3]));
+  K.yankHandle([0, 0.9, -1.52], [0.35, 0, 0], 1.1);
+  K.box('panel', 7.2, 0.08, 3.0, [0, 1.32, -1.5]);
+  K.box('panel', 6.0, 0.08, 2.7, [0, 1.32, 1.35]);
+  for (const z of [-2.3, -1.7, -0.95, 0.6, 1.8]) K.box('frame', 6.4, 0.12, 0.1, [0, 1.26, z]);
+  for (const x of [-1.45, 0, 1.45]) {
+    K.box('lit', 0.055, 0.016, 2.5, [x, 1.28, -1.5], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
+    K.box('lit', 0.055, 0.016, 2.5, [x, 1.28, 1.35], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
   }
 
-  // WRAP-AROUND CAPTAIN'S COCKPIT HELM: Center Holo Dais + Analog Gauges + Interactive Switch Bar
-  const helm = K.cons(0.82, 0.4, 0.12, [0, -0.58, -1.04], [-0.52, 0, 0]);
-  K.mfd(helm, 0, -0.02, 0.36, 0.23, 1, 3, true); // Defenses & Cap
-  K.analogGauge(helm, -0.29, 0.04, 0.072, 'VEL', 'speed');
-  K.analogGauge(helm, -0.29, -0.1, 0.064, 'SHD', 'shield');
-  K.analogGauge(helm, 0.29, 0.04, 0.072, 'CAP', 'cap');
-  K.analogGauge(helm, 0.29, -0.1, 0.064, 'G-LD', 'gload');
-  K.switchRow(helm, -0.21, 0.145, 0.06, 0.95);
-  K.faceBolts(helm, 0, 0, 0.76, 0.34, STD_BOLTS, 21);
-  K.holoDish([0, -0.4, -1.04], 0.12);
+  // WRAP-AROUND CAPTAIN'S COCKPIT HELM (raised to seated eye/chest height & tilted directly toward captain)
+  const helm = K.cons(0.76, 0.38, 0.12, [0, -0.44, -0.98], [-0.28, 0, 0]);
+  K.mfd(helm, 0, -0.015, 0.34, 0.22, 1, 3, true); // Defenses & Cap
+  K.analogGauge(helm, -0.27, 0.045, 0.068, 'VEL', 'speed');
+  K.analogGauge(helm, -0.27, -0.092, 0.06, 'SHD', 'shield');
+  K.analogGauge(helm, 0.27, 0.045, 0.068, 'CAP', 'cap');
+  K.analogGauge(helm, 0.27, -0.092, 0.06, 'G-LD', 'gload');
+  K.switchRow(helm, -0.21, 0.14, 0.06, 0.92);
+  K.faceBolts(helm, 0, 0, 0.7, 0.32, STD_BOLTS, 21);
+  K.holoDish([0, -0.26, -0.98], 0.105);
 
-  // ANGLED LEFT & RIGHT COMMAND WINGS wrapping toward the captain
+  // ANGLED LEFT & RIGHT COMMAND WINGS wrapping toward the seated captain
   for (const s of [-1, 1]) {
-    const wf = K.cons(0.76, 0.38, 0.1, [s * 0.72, -0.56, -0.84], [-0.46, -s * 0.54, 0]);
-    K.mfd(wf, -s * 0.1, 0.03, 0.36, 0.23, s < 0 ? 0 : 2, 3, true); // Left: Radar, Right: Flight/Nav
-    K.mfd(wf, s * 0.22, 0.03, 0.22, 0.21, s < 0 ? 4 : 3, 2, true); // Left: Target, Right: Weapons
+    const wf = K.cons(0.72, 0.36, 0.1, [s * 0.68, -0.43, -0.8], [-0.25, -s * 0.54, 0]);
+    K.mfd(wf, -s * 0.09, 0.03, 0.34, 0.21, s < 0 ? 0 : 2, 3, true);
+    K.mfd(wf, s * 0.21, 0.03, 0.21, 0.2, s < 0 ? 4 : 3, 2, true);
     if (s < 0) {
-      K.toggleBank(wf, 0.02, -0.13, 0.048, 0.98);
-      K.safetyGuard(wf, -0.24, -0.125, false, 0.98);
+      K.toggleBank(wf, 0.02, -0.12, 0.046, 0.95);
+      K.safetyGuard(wf, -0.23, -0.115, false, 0.95);
     } else {
-      K.breakerBank(wf, -0.22, -0.135, 6, 1, 0.044, 0.04, 47);
-      for (let i = 0; i < 3; i++) K.knob(wf, 0.14 + i * 0.06, -0.13, 0.02, 0.028);
+      K.breakerBank(wf, -0.21, -0.12, 6, 1, 0.042, 0.038, 47);
+      for (let i = 0; i < 3; i++) K.knob(wf, 0.13 + i * 0.058, -0.115, 0.019, 0.026);
     }
-    K.faceBolts(wf, 0, 0, 0.7, 0.32, STD_BOLTS, s < 0 ? 23 : 29);
-    K.cable([[s * 1.15, -0.68, -0.78], [s * 1.65, -0.95, -1.35], [s * 2.3, -1.3, -1.9]], 0.024, 4);
+    K.faceBolts(wf, 0, 0, 0.66, 0.3, STD_BOLTS, s < 0 ? 23 : 29);
+    K.cable([[s * 1.12, -0.6, -0.78], [s * 1.65, -0.9, -1.35], [s * 2.3, -1.25, -1.9]], 0.024, 4);
   }
 
-  // Visible physical controls at the Captain's helm
-  K.throttleSpec = { pos: [-0.49, -0.43, -0.74], rot: [0.1, 0.36, 0], scale: 0.98 };
-  K.stickSpec = { pos: [0.48, -0.45, -0.74], rot: [0.06, -0.34, 0], scale: 1.0 };
+  // Visible physical controls at the Captain's helm (raised to seated hand height)
+  K.throttleSpec = { pos: [-0.48, -0.35, -0.72], rot: [0.1, 0.36, 0], scale: 0.96 };
+  K.stickSpec = { pos: [0.47, -0.37, -0.72], rot: [0.06, -0.34, 0], scale: 0.98 };
 
   // Lower panoramic 5-bay bridge console arc under the forward windows
   const arcIdx = [3, 5, 7, 6, 2];
   for (let i = -2; i <= 2; i++) {
-    const a = i * 0.36, R = 2.18;
+    const a = i * 0.36, R = 2.12;
     const f = K.cons(0.84, 0.44, 0.5, [Math.sin(a) * R, -1.04, -Math.cos(a) * R], [-0.72, -a, 0]);
     K.mfd(f, -0.1, 0.03, 0.42, 0.26, arcIdx[i + 2], 3, true);
     K.keys(f, 0.18, -0.12, 3, 5, 0.042, 0.05, 0.022);
@@ -610,251 +630,264 @@ function command(K, lux) {
     K.box('panel', 0.64, 0.62, 0.38, [Math.sin(a) * R * 1.04, -1.46, -Math.cos(a) * R * 1.04], [0, -a, 0]);
   }
   for (const s of [-1, 1]) {
-    for (const z of [-1.0, -1.8, -2.45]) K.bar('frame', [s * 2.9, -1.6, z], [s * 2.78, 1.38, z], 0.15, 0.15);
-    K.wallX(s, 2.97, -2.7, 2.7, -1.75, 1.4, 0.9);
-    K.bar('lit', [s * 2.89, 0.75, -0.3], [s * 2.89, 0.75, 2.6], 0.015, 0.015);
-    K.mfd(mat([s * 2.88, 0.1, 1.35], [0, -s * Math.PI / 2, 0]), 0, 0, 0.8, 0.5, s < 0 ? 6 : 3, 4, true);
+    for (const z of [-1.0, -1.8, -2.35]) K.bar('frame', [s * 2.85, -1.6, z], [s * 2.75, 1.32, z], 0.15, 0.15);
+    K.wallX(s, 2.92, -2.65, 2.7, -1.75, 1.34, 0.9);
+    K.bar('lit', [s * 2.84, 0.75, -0.3], [s * 2.84, 0.75, 2.6], 0.015, 0.015);
+    K.mfd(mat([s * 2.83, 0.1, 1.35], [0, -s * Math.PI / 2, 0]), 0, 0, 0.8, 0.5, s < 0 ? 6 : 3, 4, true);
   }
-  K.deck(-2.95, 2.95, -2.5, 2.7, -1.75, 0.6);
-  K.wallZ(-2.5, -2.95, 2.95, -1.75, -0.8, 0.9);
-  K.wallZ(2.7, -2.95, 2.95, -1.75, 1.4, 0.9);
+  K.deck(-2.9, 2.9, -2.45, 2.7, -1.75, 0.6);
+  K.wallZ(-2.45, -2.9, 2.9, -1.75, -0.78, 0.9);
+  K.wallZ(2.7, -2.9, 2.9, -1.75, 1.34, 0.9);
   K.door(2.7, 0, -1.75, 1.1, 2.1);
   K.cyl('panel', 1.0, 1.05, 0.18, [0, -1.66, 0.2], [0, 0, 0], null, null, 32);
   K.torus('lit', 1.02, 0.014, [0, -1.57, 0.2], [Math.PI / 2, 0, 0], null, S.accent.clone().multiplyScalar(0.75));
   K.seat(0, 0.45, -1.57, -0.78, 0.7);
-  if (lux) K.box('lit', 6.8, 0.012, 0.012, [0, -0.74, -2.42], [0, 0, 0], null, col(0.92, 0.96, 1));
+  if (lux) K.box('lit', 6.4, 0.012, 0.012, [0, -0.72, -2.32], [0, 0, 0], null, col(0.92, 0.96, 1));
 }
 
-function civil(K) {
+function civil(K, _lux, cramp = 0.45) {
   const S = K.S;
-  // wide industrial freighter windshield (pillars pushed to ±1.42, ±2.65, header at y=1.18)
-  for (const x of [-2.65, -1.42, 1.42, 2.65]) {
-    K.bar('frame', [x, -0.56, -1.55], [x * 1.03, 1.18, -1.88], 0.095, 0.11);
-    K.rivets([x * 0.99, -0.48, -1.49], [x * 1.02, 1.06, -1.82], 7, 0.011, STD_BOLTS, Math.abs(Math.round(x * 10)));
+  const w = 1 - cramp * 0.2;
+  const h = 1 - cramp * 0.18;
+  const zf = -1.5 + cramp * 0.22;
+  // Industrial freighter / shuttle windshield with clearly visible angled window columns & header
+  for (const x of [-2.1 * w, -1.04 * w, 1.04 * w, 2.1 * w]) {
+    K.bar('frame', [x, -0.46, zf], [x * 0.94, 0.88 * h, zf - 0.22], 0.095, 0.11);
+    K.rivets([x * 0.98, -0.38, zf + 0.06], [x * 0.93, 0.78 * h, zf - 0.16], 7, 0.01, STD_BOLTS, Math.abs(Math.round(x * 10)));
   }
-  K.bar('frame', [-2.8, 1.18, -1.88], [2.8, 1.18, -1.88], 0.16, 0.18);
-  K.bar('frame', [-2.8, -0.58, -1.55], [2.8, -0.58, -1.55], 0.15, 0.2);
+  K.bar('frame', [-2.4 * w, 0.88 * h, zf - 0.22], [2.4 * w, 0.88 * h, zf - 0.22], 0.16, 0.18);
+  K.bar('frame', [-2.4 * w, -0.48, zf], [2.4 * w, -0.48, zf], 0.15, 0.2);
   for (const s of [-1, 1]) {
-    K.handle([s * 1.36, 0.25, -1.66], [s * 1.36, 0.72, -1.78], 0.014, [-s * 0.05, 0, 0.06]);
-    K.cyl('trim', 0.032, 0.032, 0.03, [s * 2.05, -0.48, -1.57], [Math.PI / 2, 0, 0]);
-    K.bar('dark', [s * 2.05, -0.48, -1.58], [s * 1.48, -0.39, -1.63], 0.02, 0.012);
+    K.handle([s * 0.98 * w, 0.12 * h, zf - 0.04], [s * 0.95 * w, 0.54 * h, zf - 0.14], 0.013, [-s * 0.045, 0, 0.05]);
+    K.cyl('trim', 0.03, 0.03, 0.028, [s * 1.55 * w, -0.38, zf - 0.02], [Math.PI / 2, 0, 0]);
+    K.bar('dark', [s * 1.55 * w, -0.38, zf - 0.03], [s * 1.08 * w, -0.3, zf - 0.07], 0.018, 0.012);
   }
-  // low utility dash shelf + coffee mug + center 3D holo dish
-  K.box('panel', 3.6, 0.055, 0.38, [0, -0.48, -1.36]);
-  K.box('trim', 3.5, 0.02, 0.028, [0, -0.465, -1.175]);
-  K.holoDish([0, -0.42, -1.06], 0.115);
-  K.cyl('panel', 0.045, 0.04, 0.1, [1.28, -0.4, -1.32], [0, 0, 0], null, null, 14);
-  K.torus('panel', 0.03, 0.008, [1.33, -0.4, -1.32], [0, 0, 0]);
+  // Seated-height utility dash shelf + coffee mug + center 3D holo dish
+  K.box('panel', 3.0 * w, 0.05, 0.36, [0, -0.34, zf + 0.18]);
+  K.box('trim', 2.9 * w, 0.018, 0.026, [0, -0.325, zf + 0.35]);
+  K.holoDish([0, -0.27, -0.96], 0.1);
+  K.cyl('panel', 0.042, 0.038, 0.095, [0.84 * w, -0.27, zf + 0.2], [0, 0, 0], null, null, 14);
+  K.torus('panel', 0.028, 0.008, [0.885 * w, -0.27, zf + 0.2], [0, 0, 0]);
 
-  // WRAP-AROUND INDUSTRIAL COCKPIT PODS angled toward the pilot
-  const cf = K.cons(0.8, 0.4, 0.12, [0, -0.6, -1.04], [-0.55, 0, 0]);
-  K.mfd(cf, 0, -0.02, 0.36, 0.23, 1, 3, true); // Defenses & Cap
-  K.analogGauge(cf, -0.28, 0.04, 0.072, 'VEL', 'speed');
-  K.analogGauge(cf, -0.28, -0.1, 0.064, 'SHD', 'shield');
-  K.analogGauge(cf, 0.28, 0.04, 0.072, 'CAP', 'cap');
-  K.analogGauge(cf, 0.28, -0.1, 0.064, 'G-LD', 'gload');
-  K.switchRow(cf, -0.21, 0.145, 0.06, 0.94);
-  K.faceBolts(cf, 0, 0, 0.74, 0.34, STD_BOLTS, 33);
+  // WRAP-AROUND INDUSTRIAL COCKPIT PODS raised & tilted toward the seated pilot
+  const cf = K.cons(0.74, 0.38, 0.12, [0, -0.44, -0.96], [-0.28, 0, 0]);
+  K.mfd(cf, 0, -0.015, 0.34, 0.22, 1, 3, true);
+  K.analogGauge(cf, -0.26, 0.045, 0.066, 'VEL', 'speed');
+  K.analogGauge(cf, -0.26, -0.092, 0.058, 'SHD', 'shield');
+  K.analogGauge(cf, 0.26, 0.045, 0.066, 'CAP', 'cap');
+  K.analogGauge(cf, 0.26, -0.092, 0.058, 'G-LD', 'gload');
+  K.switchRow(cf, -0.21, 0.14, 0.06, 0.9);
+  K.faceBolts(cf, 0, 0, 0.68, 0.32, STD_BOLTS, 33);
 
   for (const s of [-1, 1]) {
-    const wf = K.cons(0.74, 0.38, 0.12, [s * 0.72, -0.58, -0.84], [-0.48, -s * 0.5, 0]);
-    K.mfd(wf, -s * 0.1, 0.03, 0.36, 0.23, s < 0 ? 0 : 2, 3, true); // Radar | Flight & Nav
-    K.mfd(wf, s * 0.21, 0.03, 0.22, 0.21, s < 0 ? 4 : 5, 2, true); // Target | Ship Diagnostics
+    const wx = 0.62 * w + 0.06;
+    const wf = K.cons(0.68, 0.36, 0.12, [s * wx, -0.43, -0.78], [-0.26, -s * 0.52, 0]);
+    K.mfd(wf, -s * 0.09, 0.03, 0.33, 0.21, s < 0 ? 0 : 2, 3, true);
+    K.mfd(wf, s * 0.2, 0.03, 0.2, 0.19, s < 0 ? 4 : 5, 2, true);
     if (s < 0) {
-      K.toggleBank(wf, 0.02, -0.13, 0.048, 0.96);
-      K.safetyGuard(wf, -0.24, -0.125, false, 0.96);
+      K.toggleBank(wf, 0.02, -0.12, 0.045, 0.94);
+      K.safetyGuard(wf, -0.22, -0.115, false, 0.94);
     } else {
-      K.breakerBank(wf, -0.22, -0.135, 6, 1, 0.044, 0.04, 59);
-      for (let i = 0; i < 3; i++) K.knob(wf, 0.14 + i * 0.06, -0.13, 0.02, 0.028);
+      K.breakerBank(wf, -0.2, -0.12, 6, 1, 0.04, 0.038, 59);
+      for (let i = 0; i < 3; i++) K.knob(wf, 0.12 + i * 0.056, -0.115, 0.019, 0.026);
     }
-    K.faceBolts(wf, 0, 0, 0.68, 0.32, STD_BOLTS, s < 0 ? 35 : 39);
+    K.faceBolts(wf, 0, 0, 0.62, 0.3, STD_BOLTS, s < 0 ? 35 : 39);
   }
 
-  // high overhead industrial breaker panel + yellow/black emergency fire-cutoff yank handle
-  const o = K.cons(1.55, 0.44, 0.1, [0, 1.02, -1.28], [1.05, 0, 0]);
-  K.breakerBank(o, -0.66, -0.12, 12, 2, 0.12, 0.14, 53);
-  K.yankHandle([0, 0.88, -1.08], [0.4, 0, 0], 1.0);
+  // overhead industrial breaker panel + yellow/black emergency fire-cutoff yank handle
+  const o = K.cons(1.4 * w, 0.38, 0.1, [0, 0.8 * h, zf + 0.26], [0.95, 0, 0]);
+  K.breakerBank(o, -0.58 * w, -0.1, 10, 2, 0.115 * w, 0.13, 53);
+  K.yankHandle([0, 0.7 * h, zf + 0.42], [0.38, 0, 0], 0.92);
 
   // Prominently visible industrial throttle quadrant + flight stick + dash fire-cutoff yank handle
-  K.yankHandle([-0.58, -0.36, -0.88], [-0.25, 0.38, 0], 0.72);
-  K.throttleSpec = { pos: [-0.48, -0.43, -0.74], rot: [0.1, 0.34, 0], scale: 0.98 };
-  K.stickSpec = { pos: [0.46, -0.45, -0.74], rot: [0.06, -0.32, 0], scale: 1.0 };
-  K.pedalSpec = { y: -1.24, z: -1.1, spread: 0.24 };
+  K.yankHandle([-0.48 * w, -0.23, -0.82], [-0.2, 0.38, 0], 0.66);
+  K.throttleSpec = { pos: [-0.46 * w - 0.02, -0.35, -0.7], rot: [0.1, 0.34, 0], scale: 0.95 };
+  K.stickSpec = { pos: [0.45 * w + 0.02, -0.37, -0.7], rot: [0.06, -0.32, 0], scale: 0.96 };
+  K.pedalSpec = { y: -1.16, z: -1.04, spread: 0.22 };
 
-  // cabin deck, lockers, galley, ceiling lamps
-  K.deck(-2.55, 2.55, -1.62, 2.0, -1.35, 0.52);
-  K.box('panel', 3.4, 0.62, 0.3, [0, -1.04, -1.38]);
-  K.wallZ(-1.62, -2.55, 2.55, -1.35, -0.58, 0.72);
-  K.wallZ(2.0, -2.55, 2.55, -1.35, 1.24, 0.72);
-  K.door(2.0, 0.9, -1.35, 0.9, 2.05);
+  // cabin deck, lockers, ceiling lamps
+  const cw = 2.2 * w;
+  K.deck(-cw, cw, zf - 0.08, 1.9, -1.28, 0.52);
+  K.box('panel', 3.0 * w, 0.62, 0.3, [0, -0.96, zf + 0.18]);
+  K.wallZ(zf - 0.08, -cw, cw, -1.28, -0.48, 0.7);
+  K.wallZ(1.9, -cw, cw, -1.28, 1.15 * h, 0.7);
+  K.door(1.9, 0.75 * w, -1.28, 0.85, 1.95);
   for (const s of [-1, 1]) {
-    K.wallX(s, 2.57, -1.65, 2.0, -1.35, 1.24, 0.72);
-    K.cable([[s * 2.46, 0.98, -1.5], [s * 2.46, 0.94, 0.2], [s * 2.46, 0.98, 1.85]], 0.024, 5);
+    K.wallX(s, cw + 0.02, zf - 0.1, 1.9, -1.28, 1.15 * h, 0.7);
+    K.cable([[s * (cw - 0.1), 0.9 * h, zf], [s * (cw - 0.1), 0.86 * h, 0.2], [s * (cw - 0.1), 0.9 * h, 1.8]], 0.022, 5);
   }
-  K.box('panel', 5.1, 0.06, 3.7, [0, 1.24, 0.15]);
-  for (const z of [0.0, 1.0]) K.box('frame', 5.0, 0.1, 0.1, [0, 1.18, z]);
-  for (const x of [-1.0, 1.0]) K.box('lit', 0.6, 0.012, 0.25, [x, 1.205, 0.6], [0, 0, 0], null, col(1.0, 0.85, 0.6));
-  K.seat(0, 0.4, -1.35, -0.8, 0.62);
+  K.box('panel', cw * 2, 0.06, 3.6, [0, 1.15 * h, 0.18]);
+  for (const z of [0.0, 1.0]) K.box('frame', cw * 1.95, 0.1, 0.1, [0, 1.1 * h, z]);
+  for (const x of [-0.9 * w, 0.9 * w]) K.box('lit', 0.55, 0.012, 0.24, [x, 1.12 * h, 0.6], [0, 0, 0], null, col(1.0, 0.85, 0.6));
+  K.seat(0, 0.4, -1.28, -0.74, 0.6);
 }
 
-function clan(K) {
+function clan(K, _lux, cramp = 0.75) {
   const S = K.S, r = rng(7);
+  const w = 1 - cramp * 0.22; // notably cramped welded roll-cage on small pirate fighters (raider/jackal/hyena)!
+  const h = 1 - cramp * 0.2;
+  const zf = -0.96 + cramp * 0.08;
+
   // HALF-FINISHED COBBLED-TOGETHER PIRATE COCKPIT:
-  // Wide welded roll-cage (pushed out to x=±1.38, y=1.08 for clear combat view!) with mismatched bolts & rust patches
+  // Visible angled welded roll-cage window columns & low crooked top roll bar with mismatched bolt colors!
   for (const s of [-1, 1]) {
-    K.bar('frame', [s * 1.38, -0.44, -1.1], [s * 1.12, 0.96, -1.24], 0.08, 0.065);
-    K.bar('frame', [s * 1.12, 0.96, -1.24], [s * 0.36, 1.08, -1.08], 0.075, 0.06);
-    // mismatched salvaged bolt colors along roll-cage struts!
-    K.rivets([s * 1.34, -0.34, -1.05], [s * 1.14, 0.84, -1.19], 8, 0.01, CLAN_BOLTS, s < 0 ? 41 : 43);
-    K.cable([[s * 1.36, -0.52, -0.38], [s * 1.26, -0.42, -0.94], [s * 1.02, -0.44, -1.12]], 0.02, 4, 'trim');
+    K.bar('frame', [s * 0.88 * w, -0.32, zf], [s * 0.66 * w, 0.52 * h, zf - 0.06], 0.072, 0.06);
+    K.bar('frame', [s * 0.66 * w, 0.52 * h, zf - 0.06], [s * 0.28 * w, 0.6 * h, zf + 0.04], 0.068, 0.056);
+    // mismatched salvaged bolt colors right on the visible window columns!
+    K.rivets([s * 0.85 * w, -0.24, zf + 0.04], [s * 0.67 * w, 0.44 * h, zf - 0.01], 8, 0.009, CLAN_BOLTS, s < 0 ? 41 : 43);
+    K.cable([[s * 0.96 * w, -0.44, -0.36], [s * 0.9 * w, -0.32, zf + 0.1], [s * 0.76 * w, -0.32, zf - 0.02]], 0.018, 4, 'trim');
   }
-  K.bar('frame', [-0.42, 1.08, -1.08], [0.42, 1.08, -1.08], 0.075, 0.065);
+  K.bar('frame', [-0.32 * w, 0.6 * h, zf + 0.04], [0.32 * w, 0.6 * h, zf + 0.04], 0.068, 0.06);
 
-  // Small corroded/rusty scrap patch tucked in far upper-left corner (keeps center combat view huge!)
-  K.rustPatch([-1.18, 0.82, -1.18], [0, 0.24, 0.18], 0.44, 0.28, 13);
-  K.rustPatch([1.22, -0.18, -1.06], [0, -0.35, -0.09], 0.32, 0.22, 19);
+  // Corroded/rusty scrap gusset patches bolted to the window columns
+  K.rustPatch([-0.74 * w, 0.42 * h, zf - 0.04], [0, 0.28, 0.2], 0.34, 0.22, 13);
+  K.rustPatch([0.82 * w, -0.08, zf + 0.02], [0, -0.38, -0.1], 0.26, 0.18, 19);
   // Crooked yellow/black emergency eject yank handle bolted to upper-right roll bar
-  K.yankHandle([0.42, 0.96, -1.02], [0.35, -0.18, -0.12], 0.95);
+  K.yankHandle([0.28 * w, 0.5 * h, zf + 0.08], [0.35, -0.18, -0.12], 0.78);
 
-  // Sagging overhead cables + dangling colorful exposed wiring bundles + flickering hanging cage work lamp
-  K.cable([[-1.12, 1.02, -0.82], [-0.62, 0.82, -0.98], [-0.14, 0.98, -1.04]], 0.016, 2);
+  // Sagging overhead cables + colorful exposed wire loops clinging to the visible window columns + hanging cage lamp
+  K.cable([[-0.72 * w, 0.54 * h, zf + 0.08], [-0.38 * w, 0.44 * h, zf + 0.02], [-0.08 * w, 0.54 * h, zf + 0.04]], 0.014, 2);
   K.exposedWires([
-    [[-1.04, 0.94, -0.92], [-0.88, 0.72, -0.98], [-0.74, 0.84, -1.02]],
-    [[-0.98, 0.96, -0.88], [-0.82, 0.66, -0.96], [-0.68, 0.86, -1.0]],
-    [[0.78, 0.96, -0.98], [0.88, 0.76, -1.02], [1.02, 0.88, -0.96]]
-  ], 0.006, 29);
-  K.tube('dark', [[0.84, 1.04, -1.02], [0.82, 0.82, -1.04], [0.8, 0.66, -1.06]], 0.01, 8);
-  K.cyl('trim', 0.045, 0.068, 0.072, [0.8, 0.62, -1.06]);
-  K.box('lit', 0.044, 0.036, 0.044, [0.8, 0.575, -1.06], [0, 0, 0], null, S.accent);
+    [[-0.84 * w, 0.34 * h, zf + 0.04], [-0.7 * w, 0.16 * h, zf + 0.06], [-0.82 * w, -0.06, zf + 0.04]],
+    [[0.82 * w, 0.32 * h, zf + 0.04], [0.68 * w, 0.12 * h, zf + 0.06], [0.8 * w, -0.1, zf + 0.04]],
+    [[-0.66 * w, 0.5 * h, zf + 0.02], [-0.52 * w, 0.36 * h, zf + 0.06], [-0.42 * w, 0.48 * h, zf + 0.04]]
+  ], 0.0068, 29);
+  K.tube('dark', [[0.56 * w, 0.56 * h, zf + 0.04], [0.54 * w, 0.42 * h, zf + 0.03], [0.52 * w, 0.34 * h, zf + 0.02]], 0.008, 8);
+  K.cyl('trim', 0.038, 0.056, 0.06, [0.52 * w, 0.31 * h, zf + 0.02]);
+  K.box('lit', 0.038, 0.032, 0.038, [0.52 * w, 0.27 * h, zf + 0.02], [0, 0, 0], null, S.accent);
 
-  // HALF-FINISHED DASH: missing left & right side covers revealing bare recessed ribs, pipes, and dangling exposed colored wires!
-  K.box('panel', 0.86, 0.042, 0.36, [0, -0.4, -1.04], [-0.07, 0, 0.025]);
-  K.rustPatch([-0.28, -0.375, -1.0], [-Math.PI / 2 - 0.06, 0.14, 0], 0.32, 0.2, 23);
-  K.rustPatch([0.28, -0.378, -0.98], [-Math.PI / 2 - 0.05, -0.18, 0], 0.28, 0.18, 31);
-  // Open exposed wiring cavity & colorful loose wire bundles spilling right over the dash & roll-cage struts!
-  K.box('dark', 0.32, 0.14, 0.22, [-0.88, -0.43, -0.84], [-0.1, 0.54, 0]);
-  K.bar('trim', [-1.0, -0.46, -0.82], [-0.74, -0.4, -0.88], 0.014, 0.014);
+  // SEATED EYE-LEVEL HALF-FINISHED DASH: welded rusty patches & spilling exposed colored wires
+  const cz = -0.9 + cramp * 0.06;
+  K.box('panel', 0.76 * w, 0.038, 0.32, [0, -0.27, cz - 0.05], [-0.06, 0, 0.025]);
+  K.rustPatch([-0.24 * w, -0.248, cz - 0.02], [-Math.PI / 2 - 0.06, 0.14, 0], 0.28, 0.18, 23);
+  K.rustPatch([0.24 * w, -0.25, cz], [-Math.PI / 2 - 0.05, -0.18, 0], 0.25, 0.16, 31);
+  K.box('dark', 0.28, 0.12, 0.2, [-0.66 * w, -0.3, cz + 0.08], [-0.08, 0.56, 0]);
+  K.bar('trim', [-0.76 * w, -0.33, cz + 0.1], [-0.54 * w, -0.28, cz + 0.04], 0.013, 0.013);
   K.exposedWires([
-    [[-0.78, -0.38, -0.94], [-0.66, -0.29, -0.88], [-0.52, -0.36, -0.86], [-0.44, -0.42, -0.9]],
-    [[-0.74, -0.39, -0.92], [-0.62, -0.31, -0.84], [-0.48, -0.38, -0.84]],
-    [[-0.68, -0.37, -0.96], [-0.58, -0.27, -0.9], [-0.42, -0.37, -0.92]],
-    [[0.44, -0.38, -0.94], [0.56, -0.3, -0.88], [0.68, -0.39, -0.86]],
-    [[0.48, -0.39, -0.92], [0.6, -0.32, -0.85], [0.74, -0.41, -0.84]],
-    [[-1.24, 0.42, -1.16], [-1.08, 0.22, -1.12], [-1.22, -0.02, -1.12]],
-    [[1.22, 0.38, -1.15], [1.06, 0.18, -1.12], [1.18, -0.06, -1.1]]
-  ], 0.0072, 51);
-  K.yankHandle([-0.54, -0.33, -0.86], [-0.25, 0.42, 0.14], 0.72);
-  // Jury-rigged center 3D holo projector
-  K.holoDish([0, -0.385, -0.95], 0.105);
+    [[-0.64 * w, -0.26, cz + 0.04], [-0.54 * w, -0.19, cz + 0.08], [-0.42 * w, -0.25, cz + 0.09], [-0.36 * w, -0.3, cz + 0.06]],
+    [[-0.6 * w, -0.27, cz + 0.06], [-0.5 * w, -0.2, cz + 0.11], [-0.38 * w, -0.26, cz + 0.1]],
+    [[0.36 * w, -0.26, cz + 0.04], [0.48 * w, -0.19, cz + 0.09], [0.58 * w, -0.27, cz + 0.1]]
+  ], 0.0068, 51);
+  K.yankHandle([-0.44 * w, -0.21, cz + 0.09], [-0.2, 0.42, 0.14], 0.65);
+  K.holoDish([0, -0.26, cz + 0.01], 0.092);
 
-  // WRAP-AROUND MISMATCHED PIRATE CONSOLES angled toward the pilot (slightly crooked, mismatched bolts!)
-  const cf = K.cons(0.74, 0.4, 0.12, [0, -0.58, -0.96], [-0.52, 0.02, -0.02]);
-  K.mfd(cf, 0, -0.02, 0.34, 0.22, 1, 3, true); // Defenses & Cap CRT
-  K.analogGauge(cf, -0.26, 0.04, 0.068, 'VEL', 'speed');
-  K.analogGauge(cf, -0.26, -0.1, 0.062, 'SHD', 'shield');
-  K.analogGauge(cf, 0.26, 0.04, 0.068, 'CAP', 'cap');
-  K.analogGauge(cf, 0.26, -0.1, 0.062, 'G-LD', 'gload');
-  K.switchRow(cf, -0.21, 0.145, 0.06, 0.92);
-  K.faceBolts(cf, 0, 0, 0.68, 0.34, CLAN_BOLTS, 61);
+  // WRAP-AROUND MISMATCHED PIRATE CONSOLES raised & tilted directly toward seated pilot
+  const cf = K.cons(0.68, 0.36, 0.12, [0, -0.43, cz + 0.03], [-0.28, 0.02, -0.02]);
+  K.mfd(cf, 0, -0.015, 0.31, 0.2, 1, 3, true);
+  K.analogGauge(cf, -0.24, 0.045, 0.062, 'VEL', 'speed');
+  K.analogGauge(cf, -0.24, -0.088, 0.056, 'SHD', 'shield');
+  K.analogGauge(cf, 0.24, 0.045, 0.062, 'CAP', 'cap');
+  K.analogGauge(cf, 0.24, -0.088, 0.056, 'G-LD', 'gload');
+  K.switchRow(cf, -0.21, 0.135, 0.06, 0.86);
+  K.faceBolts(cf, 0, 0, 0.62, 0.3, CLAN_BOLTS, 61);
 
-  const lf = K.cons(0.66, 0.36, 0.12, [-0.66, -0.55, -0.78], [-0.46, 0.56, 0.04]);
-  K.mfd(lf, 0.09, 0.03, 0.34, 0.22, 0, 3, true);  // Cracked/glitchy Radar CRT
-  K.mfd(lf, -0.2, 0.03, 0.22, 0.2, 4, 2, true);   // Target Telemetry CRT
-  K.toggleBank(lf, -0.02, -0.125, 0.046, 0.95);
-  K.safetyGuard(lf, -0.24, -0.12, true, 0.95);
-  K.faceBolts(lf, 0, 0, 0.6, 0.3, CLAN_BOLTS, 67);
+  const wx = 0.56 * w + 0.06;
+  const lf = K.cons(0.6, 0.34, 0.12, [-wx, -0.42, cz + 0.15], [-0.25, 0.58, 0.04]);
+  K.mfd(lf, 0.08, 0.03, 0.31, 0.2, 0, 3, true);   // Cracked/glitchy Radar CRT
+  K.mfd(lf, -0.18, 0.03, 0.19, 0.18, 4, 2, true); // Target Telemetry CRT
+  K.toggleBank(lf, -0.02, -0.115, 0.044, 0.9);
+  K.safetyGuard(lf, -0.22, -0.11, true, 0.9);
+  K.faceBolts(lf, 0, 0, 0.54, 0.28, CLAN_BOLTS, 67);
 
-  const rf = K.cons(0.68, 0.36, 0.13, [0.66, -0.55, -0.78], [-0.44, -0.56, -0.04]);
-  K.mfd(rf, -0.09, 0.03, 0.34, 0.22, 2, 3, true); // Flickering/brownout Flight & Nav CRT
-  K.mfd(rf, 0.21, 0.03, 0.22, 0.2, 3, 2, true);   // Weapons CRT
-  K.breakerBank(rf, -0.2, -0.13, 5, 1, 0.044, 0.04, 71);
-  for (let i = 0; i < 3; i++) K.knob(rf, 0.12 + i * 0.06, -0.125, 0.02, 0.028);
-  K.faceBolts(rf, 0, 0, 0.62, 0.3, CLAN_BOLTS, 73);
+  const rf = K.cons(0.62, 0.34, 0.13, [wx, -0.42, cz + 0.15], [-0.24, -0.58, -0.04]);
+  K.mfd(rf, -0.08, 0.03, 0.31, 0.2, 2, 3, true);  // Flickering/brownout Flight & Nav CRT
+  K.mfd(rf, 0.18, 0.03, 0.19, 0.18, 3, 2, true);  // Weapons CRT
+  K.breakerBank(rf, -0.19, -0.12, 5, 1, 0.04, 0.036, 71);
+  for (let i = 0; i < 3; i++) K.knob(rf, 0.1 + i * 0.055, -0.115, 0.018, 0.024);
+  K.faceBolts(rf, 0, 0, 0.56, 0.28, CLAN_BOLTS, 73);
 
   // Visible scrap HOTAS flight stick & throttle quadrant + sliders
-  K.throttleSpec = { pos: [-0.47, -0.43, -0.74], rot: [0.12, 0.38, 0.03], scale: 0.98 };
-  K.stickSpec = { pos: [0.46, -0.45, -0.74], rot: [0.06, -0.34, -0.03], scale: 1.0 };
-  K.pedalSpec = { y: -1.04, z: -0.9, spread: 0.22 };
+  K.throttleSpec = { pos: [-0.42 * w - 0.04, -0.36, cz + 0.22], rot: [0.1, 0.38, 0.03], scale: 0.92 };
+  K.stickSpec = { pos: [0.41 * w + 0.04, -0.38, cz + 0.22], rot: [0.06, -0.34, -0.03], scale: 0.94 };
+  K.pedalSpec = { y: -0.94, z: -0.84, spread: 0.2 };
 
-  // warped deck plates, grating, pipes, circular pressure hatch, crates
-  K.deck(-1.35, 1.35, -1.2, 1.25, -1.15, 0.49, 'panel', (i, j) => (i === 3 && j === 1 ? false : [(r() - 0.5) * 0.03, (r() - 0.5) * 0.07, (r() - 0.5) * 0.07]));
-  for (let i = 0; i < 5; i++) K.box('trim', 0.02, 0.02, 0.44, [0.27 + i * 0.1, -1.17, -0.47]);
-  K.wallZ(-1.2, -1.35, 1.35, -1.15, -0.44, 0.5);
-  K.wallZ(1.25, -1.35, 1.35, -1.15, 1.08, 0.5);
+  // warped deck plates, grating, pipes, circular pressure hatch
+  const cw = 1.05 * w + 0.12;
+  K.deck(-cw, cw, -1.12, 1.15, -1.04, 0.46, 'panel', (i, j) => (i === 3 && j === 1 ? false : [(r() - 0.5) * 0.03, (r() - 0.5) * 0.07, (r() - 0.5) * 0.07]));
+  for (let i = 0; i < 5; i++) K.box('trim', 0.02, 0.02, 0.42, [0.24 + i * 0.09, -1.06, -0.45]);
+  K.wallZ(-1.12, -cw, cw, -1.04, -0.36, 0.48);
+  K.wallZ(1.15, -cw, cw, -1.04, 0.88 * h, 0.48);
   for (const s of [-1, 1]) {
-    K.wallX(s, 1.38, -1.25, 1.25, -1.15, 1.08, 0.5);
-    K.cable([[s * 1.26, 0.84, -1.2], [s * 1.22, 0.78, 0], [s * 1.26, 0.84, 1.2]], 0.034, 4, 'trim');
+    K.wallX(s, cw + 0.03, -1.16, 1.15, -1.04, 0.88 * h, 0.48);
+    K.cable([[s * (cw - 0.1), 0.72 * h, -1.1], [s * (cw - 0.14), 0.66 * h, 0], [s * (cw - 0.1), 0.72 * h, 1.1]], 0.03, 4, 'trim');
   }
-  K.box('panel', 2.75, 0.05, 2.6, [0, 1.08, 0.05], [0, 0, 0.02]);
-  K.torus('frame', 0.42, 0.06, [0.3, -0.35, 1.2], [0, 0, 0]);
-  K.cyl('panel', 0.4, 0.4, 0.05, [0.3, -0.35, 1.2], [Math.PI / 2, 0, 0], null, null, 20);
-  K.seat(0, 0.42, -1.15, -0.72, 0.55);
+  K.box('panel', cw * 2 + 0.06, 0.05, 2.4, [0, 0.88 * h, 0.02], [0, 0, 0.02]);
+  K.torus('frame', 0.38, 0.055, [0.26, -0.32, 1.1], [0, 0, 0]);
+  K.cyl('panel', 0.36, 0.36, 0.05, [0.26, -0.32, 1.1], [Math.PI / 2, 0, 0], null, null, 20);
+  K.seat(0, 0.4, -1.04, -0.62, 0.52);
 }
 
-function combine(K) {
+function combine(K, _lux, cramp = 0.55) {
   const S = K.S;
-  // wide brutalist octagonal Vanta Combine visor (pushed out to x=±1.56, y=+1.08 for wide combat view)
+  const w = 1 - cramp * 0.22; // tight brutalist box on Unit-7 drone fighter, wider on cruisers
+  const h = 1 - cramp * 0.2;
+  const zf = -1.32 + cramp * 0.22;
+
+  // Brutalist octagonal Vanta Combine visor with clearly visible vertical armored window columns & top lintel
   for (const s of [-1, 1]) {
-    K.box('frame', 0.2, 1.72, 0.22, [s * 1.56, 0.24, -1.42]);
-    K.box('trim', 0.045, 1.62, 0.045, [s * 1.44, 0.24, -1.32]);
-    K.rivets([s * 1.44, -0.45, -1.29], [s * 1.44, 0.92, -1.29], 9, 0.012, STD_BOLTS, s < 0 ? 81 : 83);
-    K.box('frame', 0.34, 0.34, 0.14, [s * 1.38, 0.9, -1.38], [0, 0, Math.PI / 4]);
-    K.box('frame', 0.34, 0.34, 0.14, [s * 1.38, -0.42, -1.38], [0, 0, Math.PI / 4]);
-    K.handle([s * 1.42, -0.14, -1.28], [s * 1.42, 0.32, -1.28], 0.013, [-s * 0.04, 0, 0.05]);
+    K.box('frame', 0.18, 1.32 * h, 0.2, [s * 1.06 * w, 0.18 * h, zf]);
+    K.box('trim', 0.04, 1.24 * h, 0.04, [s * 0.96 * w, 0.18 * h, zf + 0.09]);
+    K.rivets([s * 0.96 * w, -0.36, zf + 0.12], [s * 0.96 * w, 0.68 * h, zf + 0.12], 8, 0.01, STD_BOLTS, s < 0 ? 81 : 83);
+    K.box('frame', 0.28, 0.28, 0.14, [s * 0.92 * w, 0.64 * h, zf + 0.04], [0, 0, Math.PI / 4]);
+    K.box('frame', 0.28, 0.28, 0.14, [s * 0.92 * w, -0.34, zf + 0.04], [0, 0, Math.PI / 4]);
+    K.handle([s * 0.94 * w, -0.1, zf + 0.12], [s * 0.94 * w, 0.28 * h, zf + 0.12], 0.012, [-s * 0.04, 0, 0.045]);
   }
-  K.box('frame', 3.3, 0.22, 0.24, [0, 1.08, -1.42]);
-  K.box('frame', 3.3, 0.2, 0.26, [0, -0.52, -1.38]);
-  for (let i = -13; i <= 13; i++) K.box('lit', 0.05, 0.14, 0.005, [i * 0.12, -0.52, -1.246], [0, 0, 0.6], null, col(0.38, 0.28, 0.05));
+  K.box('frame', 2.35 * w, 0.18, 0.22, [0, 0.76 * h, zf]);
+  K.box('frame', 2.35 * w, 0.18, 0.24, [0, -0.4, zf + 0.04]);
+  for (let i = -9; i <= 9; i++) K.box('lit', 0.045, 0.12, 0.005, [i * 0.115 * w, -0.4, zf + 0.165], [0, 0, 0.6], null, col(0.38, 0.28, 0.05));
   // caged fluorescent tube overhead + emergency manual-override yank handle
-  K.cyl('lit', 0.016, 0.016, 1.7, [0, 0.92, -1.26], [0, 0, Math.PI / 2], null, col(0.58, 0.66, 0.58), 8);
-  for (let i = -3; i <= 3; i++) K.torus('trim', 0.03, 0.005, [i * 0.24, 0.92, -1.26], [0, Math.PI / 2, 0], null, null, 12);
-  K.yankHandle([0, 0.86, -1.16], [0.35, 0, 0], 0.95);
+  K.cyl('lit', 0.014, 0.014, 1.35 * w, [0, 0.64 * h, zf + 0.14], [0, 0, Math.PI / 2], null, col(0.58, 0.66, 0.58), 8);
+  for (let i = -3; i <= 3; i++) K.torus('trim', 0.026, 0.0045, [i * 0.2 * w, 0.64 * h, zf + 0.14], [0, Math.PI / 2, 0], null, null, 12);
+  K.yankHandle([0, 0.58 * h, zf + 0.22], [0.35, 0, 0], 0.82);
 
-  K.holoDish([0, -0.4, -1.04], 0.11);
+  const cz = -0.92 + cramp * 0.06;
+  K.holoDish([0, -0.26, cz + 0.01], 0.095);
 
-  // WRAP-AROUND MODULAR COMBINE COCKPIT PODS angled toward the pilot
-  const cf = K.cons(0.78, 0.4, 0.18, [0, -0.58, -1.02], [-0.52, 0, 0]);
-  K.mfd(cf, 0, -0.02, 0.35, 0.23, 1, 3, true); // Defenses & Cap
-  K.analogGauge(cf, -0.27, 0.04, 0.068, 'VEL', 'speed');
-  K.analogGauge(cf, -0.27, -0.1, 0.062, 'SHD', 'shield');
-  K.analogGauge(cf, 0.27, 0.04, 0.068, 'CAP', 'cap');
-  K.analogGauge(cf, 0.27, -0.1, 0.062, 'G-LD', 'gload');
-  K.switchRow(cf, -0.21, 0.145, 0.06, 0.94);
-  K.faceBolts(cf, 0, 0, 0.72, 0.34, STD_BOLTS, 89);
+  // WRAP-AROUND MODULAR COMBINE COCKPIT PODS raised & tilted directly toward seated pilot
+  const cf = K.cons(0.7, 0.36, 0.16, [0, -0.43, cz + 0.02], [-0.28, 0, 0]);
+  K.mfd(cf, 0, -0.015, 0.32, 0.21, 1, 3, true);
+  K.analogGauge(cf, -0.25, 0.045, 0.064, 'VEL', 'speed');
+  K.analogGauge(cf, -0.25, -0.088, 0.056, 'SHD', 'shield');
+  K.analogGauge(cf, 0.25, 0.045, 0.064, 'CAP', 'cap');
+  K.analogGauge(cf, 0.25, -0.088, 0.056, 'G-LD', 'gload');
+  K.switchRow(cf, -0.21, 0.135, 0.06, 0.88);
+  K.faceBolts(cf, 0, 0, 0.64, 0.3, STD_BOLTS, 89);
 
+  const wx = 0.58 * w + 0.06;
   for (const s of [-1, 1]) {
-    const wf = K.cons(0.72, 0.38, 0.16, [s * 0.7, -0.56, -0.82], [-0.46, -s * 0.54, 0]);
-    K.mfd(wf, -s * 0.1, 0.03, 0.35, 0.23, s < 0 ? 0 : 2, 3, true); // Radar | Flight & Nav
-    K.mfd(wf, s * 0.21, 0.03, 0.21, 0.21, s < 0 ? 4 : 3, 2, true); // Target | Weapons
+    const wf = K.cons(0.64, 0.35, 0.15, [s * wx, -0.42, cz + 0.15], [-0.25, -s * 0.56, 0]);
+    K.mfd(wf, -s * 0.08, 0.03, 0.32, 0.2, s < 0 ? 0 : 2, 3, true);
+    K.mfd(wf, s * 0.19, 0.03, 0.19, 0.19, s < 0 ? 4 : 3, 2, true);
     if (s < 0) {
-      K.toggleBank(wf, 0.02, -0.13, 0.048, 0.96);
-      K.safetyGuard(wf, -0.24, -0.125, false, 0.96);
+      K.toggleBank(wf, 0.02, -0.12, 0.044, 0.92);
+      K.safetyGuard(wf, -0.22, -0.115, false, 0.92);
     } else {
-      K.breakerBank(wf, -0.22, -0.135, 6, 1, 0.044, 0.04, 97);
-      for (let i = 0; i < 3; i++) K.knob(wf, 0.14 + i * 0.06, -0.13, 0.02, 0.026);
+      K.breakerBank(wf, -0.2, -0.12, 6, 1, 0.04, 0.036, 97);
+      for (let i = 0; i < 3; i++) K.knob(wf, 0.12 + i * 0.055, -0.115, 0.018, 0.025);
     }
-    K.faceBolts(wf, 0, 0, 0.66, 0.32, STD_BOLTS, s < 0 ? 91 : 93);
+    K.faceBolts(wf, 0, 0, 0.58, 0.29, STD_BOLTS, s < 0 ? 91 : 93);
   }
 
   // Visible physical controls
-  K.yankHandle([-0.56, -0.35, -0.86], [-0.25, 0.4, 0], 0.72);
-  K.throttleSpec = { pos: [-0.48, -0.43, -0.74], rot: [0.1, 0.36, 0], scale: 0.98 };
-  K.stickSpec = { pos: [0.46, -0.45, -0.74], rot: [0.06, -0.34, 0], scale: 1.0 };
-  K.pedalSpec = { y: -0.92, z: -0.96, spread: 0.2 };
+  K.yankHandle([-0.46 * w, -0.22, cz + 0.09], [-0.2, 0.4, 0], 0.66);
+  K.throttleSpec = { pos: [-0.44 * w - 0.03, -0.36, cz + 0.22], rot: [0.1, 0.36, 0], scale: 0.94 };
+  K.stickSpec = { pos: [0.43 * w + 0.03, -0.38, cz + 0.22], rot: [0.06, -0.34, 0], scale: 0.96 };
+  K.pedalSpec = { y: -0.9, z: -0.9, spread: 0.19 };
 
   // modular walls, grid ceiling, door & seat
-  K.deck(-1.6, 1.6, -1.42, 1.3, -1.0, 0.48);
-  K.wallZ(-1.42, -1.6, 1.6, -1.0, -0.52, 0.48);
-  K.wallZ(1.3, -1.6, 1.6, -1.0, 1.18, 0.48);
-  K.door(1.3, 0, -1.0, 0.8, 1.85);
+  const cw = 1.25 * w + 0.12;
+  K.deck(-cw, cw, zf, 1.25, -0.98, 0.46);
+  K.wallZ(zf, -cw, cw, -0.98, -0.4, 0.46);
+  K.wallZ(1.25, -cw, cw, -0.98, 0.92 * h, 0.46);
+  K.door(1.25, 0, -0.98, 0.78, 1.75);
   for (const s of [-1, 1]) {
-    K.wallX(s, 1.62, -1.5, 1.3, -1.0, 1.18, 0.47);
-    K.cable([[s * 1.54, 0.95, -1.35], [s * 1.54, 0.95, 0.0], [s * 1.54, 0.95, 1.2]], 0.022, 4);
+    K.wallX(s, cw + 0.02, zf - 0.06, 1.25, -0.98, 0.92 * h, 0.46);
+    K.cable([[s * (cw - 0.08), 0.76 * h, zf + 0.08], [s * (cw - 0.08), 0.76 * h, 0.0], [s * (cw - 0.08), 0.76 * h, 1.15]], 0.02, 4);
   }
-  K.box('panel', 3.25, 0.05, 2.9, [0, 1.18, -0.1]);
-  for (const x of [-0.96, -0.48, 0, 0.48, 0.96]) K.box('frame', 0.03, 0.03, 2.8, [x, 1.15, -0.1]);
-  for (const z of [-1.0, -0.4, 0.2, 0.8]) K.box('frame', 3.2, 0.03, 0.03, [0, 1.15, z]);
-  K.seat(0, 0.4, -1.0, -0.62, 0.5);
+  K.box('panel', cw * 2 + 0.04, 0.05, 2.7, [0, 0.92 * h, -0.05]);
+  for (const x of [-0.8 * w, -0.4 * w, 0, 0.4 * w, 0.8 * w]) K.box('frame', 0.028, 0.028, 2.6, [x, 0.89 * h, -0.05]);
+  for (const z of [-0.95, -0.38, 0.2, 0.78]) K.box('frame', cw * 2, 0.028, 0.028, [0, 0.89 * h, z]);
+  K.seat(0, 0.4, -0.98, -0.58, 0.48);
 }
 
 const LAYOUT = { fighter, command, civil, clan, combine };
@@ -1660,8 +1693,11 @@ function makeButtonTex(tag, S) {
 }
 
 // ------------------------------------------------------------------ main builder
-export function buildBridge(hull, env) {
+export function buildBridge(hull, env, hullDef = null) {
   const kind = bridgeKind(hull), lux = LUXURY.has(hull);
+  // Compute ship-size crampedness (1.0 = tiny fighter/scout/shuttle/drone, 0.5 = frigate/corvette, 0.0 = cruiser/battleship)
+  const hullHp = hullDef?.stats?.hull ?? (kind === 'command' ? 1800 : kind === 'civil' ? 850 : 450);
+  const cramp = THREE.MathUtils.clamp(1 - (hullHp - 320) / 1050, 0, 1);
   const S = { ...STYLE[kind] };
   if (lux && kind === 'command') {
     S.panel = [0xb4b8bf, 0.35, 0.4];
@@ -1669,7 +1705,7 @@ export function buildBridge(hull, env) {
     S.trim = [0x68707a, 0.88, 0.25];
   }
   const K = new Kit(S);
-  LAYOUT[kind](K, lux);
+  LAYOUT[kind](K, lux, cramp);
 
   const U = { pos: { value: S.lights.map((l) => new THREE.Vector3(...l[0])) }, col: { value: S.lights.map(() => new THREE.Vector3()) } };
   const mfd = createLiveMFD(kind, S);

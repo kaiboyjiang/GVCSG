@@ -2218,7 +2218,7 @@ const bridgeHid = [];
 function setBridge(on) {
   if (on && (!bridge || bridge.userData.hull !== G.hull || bridge.userData.env !== world.env)) {
     if (bridge) { if (bridgeOn) setBridge(false); camera.remove(bridge); bridge.userData.dispose(); }
-    bridge = buildBridge(G.hull, world.env);
+    bridge = buildBridge(G.hull, world.env, HULLS[G.hull]);
     camera.add(bridge);
   }
   if (on === bridgeOn || !bridge) return;
