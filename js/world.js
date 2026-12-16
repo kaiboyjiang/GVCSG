@@ -1470,7 +1470,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
       }
       if (P.ring) sys.add(makeRing(P));
       bodies.push({ pos: P.pos, radius: P.radius });
-      planetLocs.push({ id: `planet-${planetLocs.length}`, name: P.name, type: P.moon ? 'Moon' : `Planet (${P.label})`, pos: P.pos, arrive: P.radius + (P.type === 'gas' ? 20000 : 9000), icon: P.moon ? 'moon' : 'planet' });
+      planetLocs.push({ id: `planet-${planetLocs.length}`, name: P.name, type: P.moon ? 'Moon' : `Planet (${P.label})`, pos: P.pos, arrive: P.radius + (P.type === 'gas' ? 20000 : 9000), icon: P.moon ? 'moon' : 'planet', obj: mesh, hasRing: !!P.ring, planetType: P.type });
     }
     bounce.position.copy(def.planets[0].pos).normalize().multiplyScalar(1000);
 
@@ -1485,7 +1485,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
         noSpin.add(S.planet);
       } else b.root.rotation.y = S.rot;
       sys.add(b.root);
-      const loc = { id: S.id, name: S.name, type: S.kind === 'port' ? PORT_TYPE[S.style] : LOC_TYPE[S.kind], pos: S.pos, arrive: S.kind === 'port' ? 2600 : S.kind === 'shipyard' ? 3000 : 3200, icon: S.kind, dock: S.dock, yard: S.yard || null, paint: !!S.paint, kind: S.kind, style: S.style || S.kind, up: S.up || null };
+      const loc = { id: S.id, name: S.name, type: S.kind === 'port' ? PORT_TYPE[S.style] : LOC_TYPE[S.kind], pos: S.pos, arrive: S.kind === 'port' ? 2600 : S.kind === 'shipyard' ? 3000 : 3200, icon: S.kind, dock: S.dock, yard: S.yard || null, paint: !!S.paint, kind: S.kind, style: S.style || S.kind, up: S.up || null, obj: b.root };
       structures.push({ obj: b.root, colliders: b.colliders, loc });
       if (b.root.userData.ring) spinners.push({ o: b.root.userData.ring, s: S.kind === 'shipyard' ? -0.025 : 0.03 });
       beaconSets.push(b.root.userData.beacons);
@@ -1499,13 +1499,13 @@ export function buildWorld(renderer, scene, skySize = 512) {
       sys.add(f.group);
       fields.push({ f, pos: B.pos });
       rocks.push(...f.rocks);
-      LOCATIONS.push({ id: `belt-${i}`, name: B.name, type: 'Asteroid Belt', pos: B.pos, arrive: 1500, icon: 'belt' });
+      LOCATIONS.push({ id: `belt-${i}`, name: B.name, type: 'Asteroid Belt', pos: B.pos, arrive: 1500, icon: 'belt', isBelt: true });
     });
     def.outposts.forEach((O, i) => {
       const b = buildOutpost(SM, 77 + i * 13);
       b.root.position.copy(O.pos);
       sys.add(b.root);
-      const loc = { id: `outpost-${i}`, name: O.name, type: 'Pirate Outpost', pos: O.pos, arrive: 6000, icon: 'outpost' };
+      const loc = { id: `outpost-${i}`, name: O.name, type: 'Pirate Outpost', pos: O.pos, arrive: 6000, icon: 'outpost', obj: b.root };
       structures.push({ obj: b.root, colliders: b.colliders, loc });
       beaconSets.push(b.root.userData.beacons);
       if (O.rocks) {
@@ -1521,7 +1521,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
       b.root.position.copy(J.pos);
       b.root.lookAt(0, 0, 0);
       sys.add(b.root);
-      const loc = { id: `jump-${J.to}`, name: `Jump Gate (${explored.has(J.to) ? SYSTEMS[J.to].name : 'Uncharted'})`, type: 'Jump Gate', pos: J.pos, arrive: 2200, icon: 'gate', jump: J.to, horizon: b.root.userData.horizon.material.uniforms.uBoost };
+      const loc = { id: `jump-${J.to}`, name: `Jump Gate (${explored.has(J.to) ? SYSTEMS[J.to].name : 'Uncharted'})`, type: 'Jump Gate', pos: J.pos, arrive: 2200, icon: 'gate', jump: J.to, horizon: b.root.userData.horizon.material.uniforms.uBoost, obj: b.root };
       structures.push({ obj: b.root, colliders: b.colliders, loc });
       beaconSets.push(b.root.userData.beacons);
       timed.push(b.root.userData.horizon.material);

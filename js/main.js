@@ -2074,12 +2074,56 @@ $('respawn').onclick = () => {
   enterDocked();
 };
 
+const cockpitRay = new THREE.Raycaster(), cockpitNdc = new THREE.Vector2();
+let cockpitHover = null;
+function clearCockpitHover() {
+  if (cockpitHover) { cockpitHover.userData.hovered = false; cockpitHover = null; }
+  $('cockpittip')?.classList.add('hidden');
+}
+function updateCockpitHover(cx, cy) {
+  if (!bridgeOn || !bridge || G.state !== 'flying' || G.mouseLocked || G.freeLook || !bridge.userData.buttons?.length) {
+    clearCockpitHover(); return;
+  }
+  cockpitNdc.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1);
+  cockpitRay.setFromCamera(cockpitNdc, camera);
+  const hits = cockpitRay.intersectObjects(bridge.userData.buttons, false);
+  const hit = hits.length ? hits[0].object : null;
+  if (hit !== cockpitHover) {
+    if (cockpitHover) cockpitHover.userData.hovered = false;
+    cockpitHover = hit;
+    if (hit) hit.userData.hovered = true;
+  }
+  const tip = $('cockpittip');
+  if (hit && tip) {
+    tip.textContent = `[${hit.userData.tag}] ${hit.userData.tip}`;
+    tip.style.left = `${cx + 14}px`;
+    tip.style.top = `${cy - 10}px`;
+    tip.classList.remove('hidden');
+  } else if (tip) tip.classList.add('hidden');
+}
+function triggerCockpitAction(id) {
+  switch (id) {
+    case 'fa': G.flightAssist = !G.flightAssist; hud.notice(G.flightAssist ? 'FLIGHT ASSIST ON' : 'FLIGHT ASSIST OFF — NEWTONIAN', 1.5); audio.ui(); break;
+    case 'tur': G.turretsAuto = !G.turretsAuto; hud.notice(G.turretsAuto ? 'TURRETS: AUTO-ENGAGE HOSTILES' : 'TURRETS: HOLD FIRE', 1.6); audio.ui(); break;
+    case 'lock': lockNearestToReticle(); break;
+    case 'warp': warpKey(); break;
+    case 'jump': jumpKey(); break;
+    case 'dock': tryDock(); break;
+    case 'map': starmap.toggle(); audio.ui(); break;
+    case 'stop': G.player.throttle = 0; hud.notice('ALL STOP — THROTTLE 0%', 1.2); audio.ui(); break;
+  }
+}
+
 // ---------------------------------------------------------------- input
 canvas.addEventListener('mousedown', (ev) => {
   G.mouse.set(ev.clientX, ev.clientY);
   if (ev.button === 1) ev.preventDefault();
   if (G.state === 'docked') { hangar.dragging = true; return; }
   if (G.state !== 'flying') return;
+  if (ev.button === 0 && bridgeOn) {
+    updateCockpitHover(ev.clientX, ev.clientY);
+    if (cockpitHover) { triggerCockpitAction(cockpitHover.userData.cockpitAction); return; }
+  }
   if (ev.button === 0) { if (!G.lock && !G.ctrlTargeting) lockNearestToReticle(true); G.input.fire1 = true; }
   if (ev.button === 1) { G.input.mmb = true; lockMouse(); }
   if (ev.button === 2) { G.input.fire2 = true; fireBays(true); }
@@ -2100,6 +2144,7 @@ window.addEventListener('mousemove', (ev) => {
     G.look.x = THREE.MathUtils.clamp(G.look.x - ev.movementX * 0.004, -Math.PI, Math.PI);
     G.look.y = THREE.MathUtils.clamp(G.look.y + ev.movementY * 0.004, -1.2, 1.2);
   }
+  if (bridgeOn) updateCockpitHover(ev.clientX, ev.clientY);
 });
 function togglePause() {
   if (G.state !== 'flying' && G.state !== 'paused') return;
@@ -2190,7 +2235,17 @@ function setBridge(on) {
 function updateCamera(dt) {
   const p = G.player;
   setBridge(G.camMode === 1 && (G.state === 'flying' || G.state === 'dead') && p.alive && !cine.mode);
-  if (bridgeOn) bridge.userData.update(G.time, dt, G.time - p.lastHit < 4 || p.hull < p.maxHull * 0.3 ? 1 : 0);
+  if (!bridgeOn && cockpitHover) clearCockpitHover();
+  if (bridgeOn) {
+    const canDock = !!LOCATIONS.find((l) => l.dock && l.pos.distanceTo(p.obj.position) < l.arrive + 1200);
+    const logEl = $('log');
+    const logLines = logEl ? Array.from(logEl.children).map((el) => el.textContent).reverse() : [];
+    bridge.userData.update(G.time, dt, {
+      G, player: p, camera, angVel: playerAngVel, hullDef: HULLS[G.hull], sysDef: SYSTEMS[G.system],
+      lockRng: lockRange(), inJump: !!nearJump(), canDock, logLines,
+      alert: G.time - p.lastHit < 4 || p.hull < p.maxHull * 0.3 ? 1 : 0
+    });
+  }
   const warpI = G.warp && G.warp.phase === 'warp' ? Math.min(1, G.warp.speed / 20000) : 0;
   if (G.camMode === 1) camQuat.copy(p.obj.quaternion);
   else camQuat.slerp(p.obj.quaternion, 1 - Math.exp(-dt * (G.warp ? 3 : 5.5)));
@@ -2765,6 +2820,6 @@ function undockPose() {
 }
 
 // debug/testing hook
-window.__game = { G, holo, hud, cine, camera, renderer, get fx() { return fx; }, get bolts() { return bolts; }, settings, applyGfx, LOCATIONS, SYSTEMS, get world() { return world; }, get hangar() { return hangar; }, get starmap() { return starmap; }, makeEntity, warpTo, startLock, damage, enterSystem, warpKey, jumpKey, nearJump, saveGame, readSave, tryDock, D, renderDock, setDockTab, STATS, destroy, enterDocked };
+window.__game = { G, holo, hud, cine, camera, renderer, get bridge() { return bridge; }, triggerCockpitAction, get fx() { return fx; }, get bolts() { return bolts; }, settings, applyGfx, LOCATIONS, SYSTEMS, get world() { return world; }, get hangar() { return hangar; }, get starmap() { return starmap; }, makeEntity, warpTo, startLock, damage, enterSystem, warpKey, jumpKey, nearJump, saveGame, readSave, tryDock, D, renderDock, setDockTab, STATS, destroy, enterDocked };
 requestAnimationFrame(frame);
 boot();
