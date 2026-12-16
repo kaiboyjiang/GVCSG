@@ -13,7 +13,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
 .hidden { display: none !important; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
-.panel { position: absolute; background: linear-gradient(180deg, rgba(18, 19, 20, 0.72), rgba(11, 12, 13, 0.6)); border: 1px solid rgba(164, 169, 176, 0.25); box-shadow: 0 0 18px rgba(0, 0, 0, 0.5) inset; backdrop-filter: blur(3px); font-size: 12px; }
+.panel { position: absolute; background: rgba(10, 12, 16, 0.58); border: 1px solid rgba(180, 192, 206, 0.16); box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); backdrop-filter: blur(4px); font-size: 11px; }
 
 #reticle { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 #reticle .ring { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border: 1px solid rgba(204, 207, 211, 0.55); border-radius: 50%; }
@@ -43,30 +43,30 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 .br .hpbar { position: absolute; left: 50%; height: 3px; transform: translateX(-50%); background: rgba(0, 0, 0, 0.5); }
 .br .hpbar i { display: block; height: 100%; }
 
-#sysinfo { left: 14px; top: 14px; padding: 8px 12px; min-width: 210px; }
-#sysinfo .sys { font-size: 18px; letter-spacing: 1px; color: #fff; }
-#sysinfo .sec { color: #f0a020; font-weight: bold; font-size: 15px; }
-#sysinfo .sub { color: #a4a9b0; margin-top: 2px; }
-#log { left: 14px; bottom: 14px; width: 360px; padding: 6px 10px; max-height: 150px; overflow: hidden; font-size: 12px; }
-#log div { margin: 2px 0; opacity: 0.92; }
-#log .w { color: #ffb050; } #log .d { color: #ff6050; } #log .g { color: #8f8; } #log .i { color: #c8cbd0; }
-#notice { position: absolute; top: 22%; width: 100%; text-align: center; font-size: 22px; letter-spacing: 4px; color: #dddfe1; text-shadow: 0 0 12px rgba(161, 166, 174, 0.8); opacity: 0; transition: opacity 0.4s; }
-#warning { position: absolute; top: 28%; width: 100%; text-align: center; font-size: 15px; letter-spacing: 3px; color: #ff6a4a; text-shadow: 0 0 10px #f20; }
-#cockpittip { position: fixed; z-index: 25; pointer-events: none; padding: 4px 8px; background: rgba(14,17,22,0.92); border: 1px solid rgba(170,196,216,0.45); color: #e4ecf2; font: 600 11px/1.3 "Share Tech Mono", monospace; letter-spacing: 1px; white-space: nowrap; }
+#sysinfo { left: 12px; top: 12px; padding: 6px 10px; min-width: 190px; }
+#sysinfo .sys { font-size: 15px; letter-spacing: 1px; color: #eef2f6; display: flex; align-items: center; gap: 6px; }
+#sysinfo .sec { color: #f0a830; font-weight: 600; font-size: 12px; }
+#sysinfo .sub { color: #9aa3ae; margin-top: 2px; font-size: 11px; line-height: 1.3; }
+#log { left: 12px; bottom: 12px; width: 310px; padding: 4px 8px; max-height: 84px; overflow: hidden; font-size: 11px; background: linear-gradient(90deg, rgba(8, 10, 14, 0.45), rgba(8, 10, 14, 0)); border: none; border-left: 1px solid rgba(180, 192, 206, 0.2); box-shadow: none; backdrop-filter: none; }
+#log div { margin: 1px 0; opacity: 0.88; line-height: 1.3; text-shadow: 0 1px 2px #000; }
+#log .w { color: #ffb050; } #log .d { color: #ff6050; } #log .g { color: #8f8; } #log .i { color: #c4cad2; }
+#notice { position: absolute; top: 22%; width: 100%; text-align: center; font-size: 20px; letter-spacing: 4px; color: #dddfe1; text-shadow: 0 0 12px rgba(161, 166, 174, 0.8); opacity: 0; transition: opacity 0.4s; }
+#warning { position: absolute; top: 27%; width: 100%; text-align: center; font-size: 13px; letter-spacing: 3px; color: #ff6a4a; text-shadow: 0 0 10px #f20; }
+#cockpittip { position: fixed; z-index: 25; pointer-events: none; padding: 4px 8px; background: rgba(10,13,18,0.92); border: 1px solid rgba(170,196,216,0.45); color: #e4ecf2; font: 600 11px/1.3 "Share Tech Mono", monospace; letter-spacing: 1px; white-space: nowrap; }
 
-#target { left: 50%; top: 14px; transform: translateX(-50%); width: 300px; padding: 8px 12px; text-align: center; }
-#target .tname { font-size: 15px; color: #fff; }
-#target .tsub { color: #a4a9b0; margin: 2px 0 6px; }
-.bars .bar { height: 5px; background: rgba(255, 255, 255, 0.08); margin: 3px 0; }
+#target { left: 50%; top: 12px; transform: translateX(-50%); width: 256px; padding: 6px 10px; text-align: center; }
+#target .tname { font-size: 13px; font-weight: 500; letter-spacing: 0.5px; color: #f2f5f8; }
+#target .tsub { color: #9aa3ae; font-size: 10px; margin: 1px 0 5px; }
+.bars .bar { height: 3px; background: rgba(255, 255, 255, 0.08); margin: 2px 0; }
 .bars .bar i { display: block; height: 100%; transition: width 0.15s; }
 .bar.s i { background: linear-gradient(#a3bfd3, #6080a0 45%, #3e5468); } .bar.a i { background: linear-gradient(#c3c7cc, #7c8187 45%, #4e5257); } .bar.h i { background: linear-gradient(#cf9d9a, #8c5856 45%, #5a3634); }
-#tholo { position: absolute; right: calc(100% + 6px); top: 0; width: 96px; height: 72px; pointer-events: none;
-  background: linear-gradient(#a4a9b0, #a4a9b0) 0 0 / 8px 1px, linear-gradient(#a4a9b0, #a4a9b0) 0 0 / 1px 8px,
-    linear-gradient(#a4a9b0, #a4a9b0) 100% 0 / 8px 1px, linear-gradient(#a4a9b0, #a4a9b0) 100% 0 / 1px 8px,
-    linear-gradient(#a4a9b0, #a4a9b0) 0 100% / 8px 1px, linear-gradient(#a4a9b0, #a4a9b0) 0 100% / 1px 8px,
-    linear-gradient(#a4a9b0, #a4a9b0) 100% 100% / 8px 1px, linear-gradient(#a4a9b0, #a4a9b0) 100% 100% / 1px 8px;
-  background-repeat: no-repeat; opacity: 0.6; }
-#target .tlock { margin-top: 5px; font-size: 11px; letter-spacing: 2px; color: #ffb040; }
+#tholo { position: absolute; right: calc(100% + 6px); top: 0; width: 84px; height: 64px; pointer-events: none;
+  background: linear-gradient(#a4a9b0, #a4a9b0) 0 0 / 7px 1px, linear-gradient(#a4a9b0, #a4a9b0) 0 0 / 1px 7px,
+    linear-gradient(#a4a9b0, #a4a9b0) 100% 0 / 7px 1px, linear-gradient(#a4a9b0, #a4a9b0) 100% 0 / 1px 7px,
+    linear-gradient(#a4a9b0, #a4a9b0) 0 100% / 7px 1px, linear-gradient(#a4a9b0, #a4a9b0) 0 100% / 1px 7px,
+    linear-gradient(#a4a9b0, #a4a9b0) 100% 100% / 7px 1px, linear-gradient(#a4a9b0, #a4a9b0) 100% 100% / 1px 7px;
+  background-repeat: no-repeat; opacity: 0.5; }
+#target .tlock { margin-top: 4px; font-size: 10px; letter-spacing: 2px; color: #ffb040; }
 
 #overview { right: 14px; top: 14px; width: 360px; pointer-events: auto; }
 #overview .ohead { padding: 6px 10px; border-bottom: 1px solid rgba(164, 169, 176, 0.2); letter-spacing: 2px; color: #b6bac0; display: flex; justify-content: space-between; }
@@ -89,20 +89,30 @@ button:hover:not(:disabled) { background: rgba(98, 104, 112, 0.7); }
 button:disabled { opacity: 0.4; cursor: default; }
 button.primary { background: rgba(88, 94, 102, 0.7); border-color: #adb2b8; }
 
-#status { position: absolute; right: 14px; bottom: 20px; width: 300px; height: 170px; }
-#gauge { position: absolute; inset: 0; }
-#speed { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 18px; color: #c4c8cd; font-variant-numeric: tabular-nums; text-shadow: 0 0 6px #000; }
-#flags { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 10px; letter-spacing: 2px; color: #9ba0a8; }
-#flags b { color: #ffb040; font-weight: normal; margin: 0 4px; }
-#modules { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; }
-.mod { position: relative; width: 92px; height: 54px; background: rgba(16, 17, 18, 0.75); border: 1px solid rgba(164, 169, 176, 0.3); overflow: hidden; text-align: center; }
-.mod .ic { font-size: 18px; color: #bfc3c8; margin-top: 4px; }
-.mod .lb { font-size: 10px; color: #c8cbd0; }
-.mod .key { position: absolute; right: 3px; top: 2px; font-size: 9px; color: #6f767f; }
+#status { position: absolute; right: 12px; bottom: 12px; width: 270px; height: 155px; }
+#gauge { position: absolute; inset: 0; width: 100%; height: 100%; }
+#speed { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 16px; color: #d0d6de; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
+#flags { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 9px; letter-spacing: 1.5px; color: #9aa3ae; }
+#flags b { color: #ffb040; font-weight: normal; margin: 0 3px; }
+#modules { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 4px; }
+.mod { position: relative; width: 84px; height: 40px; background: rgba(10, 12, 16, 0.68); border: 1px solid rgba(180, 192, 206, 0.18); overflow: hidden; text-align: center; display: flex; flex-direction: column; justify-content: center; padding: 2px 4px; }
+.mod .ic { font-size: 13px; line-height: 1; color: #bfc6ce; margin-bottom: 2px; }
+.mod .lb { font-size: 9px; line-height: 1.1; color: #cfd5dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod .key { position: absolute; right: 3px; top: 2px; font-size: 8px; color: #747d88; letter-spacing: 0.5px; }
 .mod .cd { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: rgba(255, 170, 60, 0.25); }
-.mod.active { border-color: #adb2b8; box-shadow: 0 0 10px rgba(161, 166, 174, 0.4) inset; }
+.mod.active { border-color: rgba(210, 224, 240, 0.55); box-shadow: 0 0 8px rgba(161, 180, 200, 0.35) inset; }
 .mod.active .ic { color: #fff; }
-.mod.off { opacity: 0.45; }
+.mod.off { opacity: 0.4; }
+
+/* Bridge / cockpit mode: declutter overlapping HUD elements so the real cockpit gauges, MFDs, 3D holo & HOTAS shine */
+body[data-cam="bridge"] #status { display: none; }
+body[data-cam="bridge"] #tholo { display: none; }
+body[data-cam="bridge"] #log { top: 98px; bottom: auto; left: 12px; width: 250px; max-height: 56px; font-size: 10px; opacity: 0.78; }
+body[data-cam="bridge"] #modules { bottom: 6px; gap: 3px; }
+body[data-cam="bridge"] .mod { width: 78px; height: 24px; flex-direction: row; align-items: center; justify-content: center; gap: 4px; background: rgba(8, 10, 14, 0.56); border-color: rgba(180, 192, 206, 0.14); }
+body[data-cam="bridge"] .mod .ic { font-size: 11px; margin: 0; }
+body[data-cam="bridge"] .mod .lb { font-size: 9px; }
+body[data-cam="bridge"] .mod .key { display: none; }
 
 #warpfx { position: fixed; top: 34%; width: 100%; text-align: center; pointer-events: none; }
 #warpfx .wt { font-size: 20px; letter-spacing: 8px; color: #d2d4d7; text-shadow: 0 0 14px #9298a0; }
@@ -195,14 +205,14 @@ table.st .up { color: #7fe0a0; } table.st .dn { color: #ff7a66; }
 .dpanel { scrollbar-width: thin; scrollbar-color: rgba(164, 169, 176, 0.35) transparent; }
 
 /* compact overview */
-#overview { width: 250px; font-size: 11px; }
-#overview .ohead { padding: 4px 8px; font-size: 11px; }
+#overview { right: 12px; top: 12px; width: 236px; font-size: 11px; }
+#overview .ohead { padding: 4px 8px; font-size: 10px; letter-spacing: 1.5px; }
 #overview .otitle { cursor: pointer; }
-#overview .ovscroll { max-height: 26vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(170, 175, 181, 0.35) transparent; }
-#overview td { padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+#overview .ovscroll { max-height: 22vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(170, 175, 181, 0.3) transparent; }
+#overview td { padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px; font-size: 10.5px; }
 #overview #selinfo { padding: 5px 8px; }
-#overview #selinfo #selname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#overview #selinfo button { padding: 2px 7px; font-size: 11px; }
+#overview #selinfo #selname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; margin-bottom: 4px; }
+#overview #selinfo button { padding: 2px 8px; font-size: 10px; background: rgba(45, 50, 58, 0.55); border-color: rgba(180, 192, 206, 0.22); }
 #overview.collapsed .ovscroll, #overview.collapsed #selinfo, #overview.collapsed .tabs { display: none; }
 
 /* system info + star map */

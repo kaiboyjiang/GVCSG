@@ -2342,6 +2342,8 @@ function frame(now) {
   G.time += dt;
   const p = G.player;
   if (document.body.dataset.state !== G.state) document.body.dataset.state = G.state;
+  const camTag = ['chase', 'bridge', 'tactical'][G.camMode] || 'chase';
+  if (document.body.dataset.cam !== camTag) document.body.dataset.cam = camTag;
   G.following = G.state === 'flying' && (G.input.mmb || G.followToggle);
   if (G.state === 'docked') { hangar.update(dt); hangar.render(); return; }
   if (G.state === 'paused') { if (!staticDrawn) { composer.render(0); staticDrawn = true; } return; }
