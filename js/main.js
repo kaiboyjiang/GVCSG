@@ -1089,6 +1089,9 @@ function tryDock() {
 
 // ---------------------------------------------------------------- docking / undocking / jump cinematics
 const cine = { mode: null, t: 0, dur: 1, path: null, bay: null, gate: null, to: null, from: null, warpFx: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), ext: new THREE.Vector3(), q0: new THREE.Quaternion(), c0: new THREE.Vector3(), cq0: new THREE.Quaternion(), prev: new THREE.Vector3(), ending: false, crossed: false };
+const bayLight1 = new THREE.PointLight(0xdce8ff, 0, 480, 0);
+const bayLight2 = new THREE.PointLight(0xffb45c, 0, 440, 0);
+scene.add(bayLight1, bayLight2);
 const _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4(), _ct = new THREE.Vector3(), _pq = new THREE.Quaternion();
 function bayWorld(dock, i) {
   const st = dock.root, b = dock.bays[i];
@@ -1143,6 +1146,15 @@ function startCine(mode, bay, path, dur, caption) {
   $('cinecap').textContent = caption;
   $('cine').classList.remove('hidden');
   $('hud').classList.add('hidden');
+  if ((mode === 'docking' || mode === 'undocking') && bay && !bay.pad) {
+    bayLight1.position.copy(bay.pos).addScaledVector(bay.dir, -bay.depth * 0.32).addScaledVector(Y, bay.h * 0.28);
+    bayLight2.position.copy(bay.pos).addScaledVector(bay.dir, -bay.depth * 0.78).addScaledVector(Y, bay.h * 0.1);
+    bayLight1.intensity = 3.6;
+    bayLight2.intensity = 3.0;
+  } else {
+    bayLight1.intensity = 0;
+    bayLight2.intensity = 0;
+  }
   if (mode === 'undocking') { fx.flash(path[0].P[0], r * 3 + 40, 0xbfe4ff, 0.5); audio.ui(); }
   cineStep(0);
 }
@@ -1158,7 +1170,7 @@ function endCine() {
   if (mode === 'docking') {
     setFade(true, '#000');
     setTimeout(() => { if (G.state !== 'docking') return; enterDocked(); setFade(false); }, 650);
-  } else if (mode === 'undocking') finishUndock();
+  } else if (mode === 'undocking') { bayLight1.intensity = 0; bayLight2.intensity = 0; finishUndock(); }
   else if (mode === 'jumpout') {
     setFade(true, '#e6eeff');
     G.state = 'jumpfade';
@@ -1979,6 +1991,8 @@ canvas.addEventListener('wheel', (ev) => { if (G.state === 'docked') { ev.preven
 function enterDocked() {
   G.state = 'docked';
   setBridge(false);
+  bayLight1.intensity = 0;
+  bayLight2.intensity = 0;
   G.autoRoute = null;
   const p = G.player;
   p.shield = p.maxShield; p.cap = p.maxCap;

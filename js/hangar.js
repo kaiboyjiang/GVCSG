@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Kit, G, mat } from './geo.js';
-import { hullMaps, hazardStripeMaps, kaptonFoilMaps } from './textures.js';
+import { hullMaps, hazardStripeMaps, kaptonFoilMaps, dockDeckMaps } from './textures.js';
 import { animateShip } from './ships.js';
 import { UPSCALE, upscaleSharp } from './shaders.js';
 
@@ -197,21 +197,23 @@ export class Hangar {
 
   buildRoom() {
     const env = this.env;
-    const fm = hullMaps({ seed: 81, base: [68, 72, 78], accent: [92, 95, 100], accentChance: 0.12, darkChance: 0.24, hazardChance: 0.03, wear: 0.8, normalStrength: 3.0, size: 1024, labels: ['BAY 07', 'NO STEP', 'CLEAR ZONE'] });
+    const fm = dockDeckMaps(512, 81);
     const wm = hullMaps({ seed: 82, base: [92, 96, 102], accent: [118, 120, 124], accentChance: 0.1, darkChance: 0.22, hazardChance: 0.02, wear: 0.65, normalStrength: 3.0, size: 1024, labels: ['HELION', 'VENT', 'P-07'] });
     const hm = hazardStripeMaps(256, 83);
     const km = kaptonFoilMaps(256, 84);
     const M = {
-      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.72, roughness: 0.52, envMap: env, envMapIntensity: 0.82 }),
+      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.62, roughness: 0.56, envMap: env, envMapIntensity: 0.85 }),
       wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.62, roughness: 0.5, envMap: env, envMapIntensity: 1 }),
       steel: new THREE.MeshStandardMaterial({ color: 0x727880, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.92, roughness: 0.34, envMap: env }),
       dark: new THREE.MeshStandardMaterial({ color: 0x232529, metalness: 0.82, roughness: 0.48, envMap: env }),
       hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.6 }),
       foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.95, roughness: 0.32, envMap: env, envMapIntensity: 1.1 }),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.9, 6.2) }),
       strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.2, 3.6) }),
       glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 3) }),
       amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 2.6, 0.5) }),
+      blue: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.6, 6.8) }),
     };
     this.M = M;
     const room = new THREE.Group();
@@ -274,12 +276,28 @@ export class Hangar {
       // overhead horizontal coolant & propellant pipe runs along both sidewalls
       k.add('steel', G.cyl(2.6, 2.6, W * 1.9, 10), mat([s * (W - 9), 84, 0], [Math.PI / 2, 0, 0]));
       k.add('dark', G.cyl(1.6, 1.6, W * 1.9, 8), mat([s * (W - 9), 90, 0], [Math.PI / 2, 0, 0]));
-      // Kapton-wrapped cryo propellant tanks & service manifold skids along deck edges
+      // Kapton-wrapped cryo propellant tanks, service manifolds & refuelling umbilical booms
       for (const z of [-95, 75]) {
         k.add('dark', G.box(18, 2.5, 34), mat([s * 168, 1.25, z]));
         k.add('foil', G.cyl(5.5, 5.5, 24, 14), mat([s * 168, 9, z], [Math.PI / 2, 0, 0]));
         k.add('steel', G.torus(5.8, 0.55, 6, 14), mat([s * 168, 9, z - 8]));
         k.add('steel', G.torus(5.8, 0.55, 6, 14), mat([s * 168, 9, z + 8]));
+        // refuelling umbilical boom & draped fuel hose running toward central berth
+        k.add('steel', G.cyl(1.4, 1.4, 26, 8), mat([s * 150, 18, z], [0, 0, s * 0.65]));
+        k.add('dark', G.cyl(1.1, 1.1, 34, 8), mat([s * 124, 14, z], [0, 0, Math.PI / 2 + s * 0.35]));
+        k.add('hazard', G.cyl(1.8, 1.8, 4.5, 8), mat([s * 108, 7.5, z], [0, 0, Math.PI / 2]));
+        k.add('amber', G.cyl(1.0, 1.0, 1.2, 8), mat([s * 105.5, 7.5, z], [0, 0, Math.PI / 2]));
+      }
+      // articulated robotic repair arms & hydraulic mooring clamps flanking the central berth
+      for (const z of [-45, 35]) {
+        k.add('dark', G.box(12, 16, 12), mat([s * 132, 8, z]));
+        k.add('hazard', G.box(13, 2, 13), mat([s * 132, 1, z]));
+        k.add('steel', G.cyl(1.8, 2.0, 26, 8), mat([s * 120, 24, z], [0, 0, s * 0.42]));
+        k.add('hazard', G.cyl(2.6, 2.6, 4.5, 8), mat([s * 112, 36, z], [Math.PI / 2, 0, 0]));
+        k.add('steel', G.cyl(1.3, 1.5, 22, 8), mat([s * 101, 32, z], [0, 0, Math.PI / 2 + s * 0.35]));
+        k.add('dark', G.box(5, 4, 5), mat([s * 91, 28, z]));
+        k.add('amber', G.box(1.8, 1.8, 1.8), mat([s * 91, 30.6, z]));
+        k.add('blue', G.cyl(0.9, 0.9, 3, 8), mat([s * 88, 28, z], [0, 0, Math.PI / 2]));
       }
       // corner gusset braces & amber work beacons
       for (const z of [-120, 0, 120]) {
@@ -452,7 +470,12 @@ export class Hangar {
       const cw = Math.max(0.8, R * 0.06);
       k.add('steel', G.rbox(cw, lift + 0.6, cw * 1.6, cw * 0.15), mat([x, (lift + 0.6) / 2, z]));
       k.add('dark', G.rbox(cw * 2.2, 0.5, cw * 2.6, 0.1), mat([x, 0.6, z]));
+      k.add('hazard', G.box(cw * 2.4, 0.25, cw * 2.8), mat([x, 0.35, z]));
       k.add('amber', G.box(cw * 1.02, cw * 0.15, cw * 1.62), mat([x, lift * 0.5, z]));
+      // electromagnetic mag-lock pad at base & top of each mooring clamp pylon
+      k.add('gold', G.torus(cw * 0.9, cw * 0.14, 6, 14), mat([x, 0.95, z], [Math.PI / 2, 0, 0]));
+      k.add('blue', G.cyl(cw * 0.55, cw * 0.55, 0.25, 10), mat([x, 0.95, z]));
+      k.add('blue', G.cyl(cw * 0.45, cw * 0.45, 0.2, 10), mat([x, lift + 0.5, z]));
     }
     const cradle = k.build(this.M);
     cradle.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });

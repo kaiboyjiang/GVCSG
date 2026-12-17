@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE, LOGDEPTH_VERT_PARS, LOGDEPTH_VERT, LOGDEPTH_FRAG_PARS, LOGDEPTH_FRAG } from './shaders.js';
-import { hullMaps, rockMaps, windowMaps, solarPanelPBR, hazardStripeMaps, kaptonFoilMaps, glowTexture, rng, untile } from './textures.js';
+import { hullMaps, rockMaps, windowMaps, solarPanelPBR, hazardStripeMaps, kaptonFoilMaps, dockDeckMaps, dockBulkheadMaps, glowTexture, rng, untile } from './textures.js';
 import { Kit, G, mat, boxUV } from './geo.js';
 import { SYSTEMS } from './systems.js';
 
@@ -416,12 +416,16 @@ export function stationMaterials(env) {
   const sol = solarPanelPBR();
   const haz = hazardStripeMaps(256, 41);
   const foil = kaptonFoilMaps(256, 51);
+  const dDeck = dockDeckMaps(512, 61);
+  const dWall = dockBulkheadMaps(512, 71);
   const m = {
     hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.58, roughness: 0.58, envMap: env, envMapIntensity: 0.68 }), hull),
     dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.82, roughness: 0.48, envMap: env, envMapIntensity: 0.68 }), dark),
     metal: new THREE.MeshStandardMaterial({ color: 0x9aa2ac, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), metalness: 0.9, roughness: 0.34, envMap: env, envMapIntensity: 0.9 }),
     hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.55 }),
     foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
+    dockDeck: new THREE.MeshStandardMaterial({ map: dDeck.map, normalMap: dDeck.normalMap, roughnessMap: dDeck.roughnessMap, metalness: 0.52, roughness: 0.62, envMap: env, envMapIntensity: 0.85 }),
+    dockWall: new THREE.MeshStandardMaterial({ map: dWall.map, normalMap: dWall.normalMap, roughnessMap: dWall.roughnessMap, emissiveMap: dWall.emissiveMap, emissive: new THREE.Color(1.45, 1.38, 1.25), metalness: 0.62, roughness: 0.54, envMap: env, envMapIntensity: 0.8 }),
     window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, emissiveMap: win.emissiveMap, emissive: new THREE.Color(2.2, 1.95, 1.6), metalness: 0.55, roughness: 0.42, envMap: env, envMapIntensity: 0.55 }),
     solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, metalness: 0.72, roughness: 0.2, envMap: env, envMapIntensity: 1.2, side: THREE.DoubleSide }),
     light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.2, 4.1) }),
@@ -449,21 +453,64 @@ function bayPod(k, a, r0, y, W, H, D) {
   const Z = new THREE.Vector3(c, 0, s), X = new THREE.Vector3(s, 0, -c);
   const mouth = new THREE.Vector3(c * (r0 + D), y, s * (r0 + D));
   const at = (x, yy, z) => mouth.clone().addScaledVector(X, x).addScaledVector(Z, z).setY(y + yy);
-  const put = (key, geo, x, yy, z) => k.add(key, geo, mat(at(x, yy, z).toArray(), [0, ry, 0]));
+  const put = (key, geo, x, yy, z, rx = 0, ryy = 0, rz = 0) =>
+    k.add(key, geo, mat(at(x, yy, z).toArray(), [0, ry, 0]).multiply(mat([0, 0, 0], [rx, ryy, rz])));
   const t = 10;
+  // outer structural shell
   put('dark', G.box(W + 2 * t, t, D), 0, -H / 2 - t / 2, -D / 2);
   put('hull', G.box(W + 2 * t, t, D), 0, H / 2 + t / 2, -D / 2);
   put('dark', G.box(W, H, t), 0, 0, -D - t / 2);
-  put('hangar', G.box(W * 0.45, H * 0.55, 2), 0, -H * 0.12, -D + 1);
-  put('light', G.box(W * 0.5, 2, 2), 0, H * 0.2, -D + 1.5);
+  // interior textured deck plating & ribbed bulkhead linings
+  put('dockDeck', G.box(W - 4, 1.2, D - 4), 0, -H / 2 + 0.6, -D / 2);
+  put('dockWall', G.box(W - 4, H - 4, 1.4), 0, 0, -D + 0.7);
+  // multi-section armored back blast door with diagonal braces, hydraulic lift rams, mag-seals & observation gallery
+  const bw = W * 0.54, bh = H * 0.62;
+  put('hazard', G.box(bw + 10, bh + 10, 2.5), 0, -H * 0.14, -D + 1.8);
+  put('dark', G.box(bw + 2, bh + 2, 3.2), 0, -H * 0.14, -D + 2.4);
+  for (const sx of [-1, 1]) {
+    put('hull', G.box(bw * 0.47, bh * 0.92, 4.2), sx * bw * 0.245, -H * 0.14, -D + 3.4);
+    put('dark', G.box(bw * 0.42, 4.5, 5.2), sx * bw * 0.245, -H * 0.14 + bh * 0.24, -D + 3.8);
+    put('dark', G.box(bw * 0.42, 4.5, 5.2), sx * bw * 0.245, -H * 0.14 - bh * 0.24, -D + 3.8);
+    put('metal', G.cyl(2.6, 2.8, bh * 0.95, 10), sx * (bw * 0.52 + 6), -H * 0.14, -D + 5);
+    put('dark', G.cyl(4.2, 4.2, bh * 0.42, 10), sx * (bw * 0.52 + 6), -H * 0.3, -D + 5);
+    // magnetic blast-door lock clamps
+    for (const sy of [-0.26, 0.26]) {
+      put('metal', G.box(7, 8, 5), sx * bw * 0.48, -H * 0.14 + sy * bh, -D + 5);
+      put('blue', G.cyl(1.6, 1.6, 1.6, 10), sx * bw * 0.48, -H * 0.14 + sy * bh, -D + 7.6, Math.PI / 2, 0, 0);
+    }
+    put('amber', G.box(3.5, 3.5, 3.5), sx * (bw * 0.5 + 8), H * 0.2, -D + 5);
+  }
+  // back blast-door vertical seam, stop-bar & overhead bay control observation gallery
+  put('hazard', G.box(3.2, bh * 0.92, 5.4), 0, -H * 0.14, -D + 4.2);
+  put('red', G.box(bw * 0.72, 1.8, 2), 0, -H / 2 + 2.2, -D + 16);
+  put('dark', G.box(W * 0.62, 16, 10), 0, H * 0.34, -D + 5.5);
+  put('window', G.box(W * 0.56, 9, 10.6), 0, H * 0.34, -D + 5.8);
+  put('light', G.box(W * 0.52, 1.8, 2.2), 0, H * 0.23, -D + 6.5);
+  // floor centerline alignment guide strips & painted berth stop-zone
+  put('amber', G.box(2.2, 0.5, D - 36), 0, -H / 2 + 1.45, -D * 0.48);
+  put('hazard', G.box(W * 0.56, 0.5, 6), 0, -H / 2 + 1.45, -D + 22);
+  put('hazard', G.box(W * 0.56, 0.5, 5), 0, -H / 2 + 1.45, -24);
   for (const sx of [-1, 1]) {
     put('hull', G.box(t, H, D), sx * (W / 2 + t / 2), 0, -D / 2);
+    put('dockWall', G.box(1.4, H - 4, D - 4), sx * (W / 2 - 0.7), 0, -D / 2);
     put('window', G.box(t + 1, 8, D * 0.7), sx * (W / 2 + t / 2), H * 0.28, -D * 0.55);
+    // interior upper work lights, side runway beacons & deck rails
     put('light', G.box(3, 2, D - 20), sx * (W / 2 - 8), H / 2 - 3, -D / 2);
-    put('amber', G.box(2, 1.5, D - 20), sx * (W / 2 - 2), -H / 2 + 6, -D / 2);
-    put('hangar', G.box(2, 0.6, D - 10), sx * W * 0.22, -H / 2 + 0.4, -D / 2);
+    put('amber', G.box(2, 1.5, D - 20), sx * (W / 2 - 2.5), -H / 2 + 6, -D / 2);
+    put('hangar', G.box(2, 0.6, D - 10), sx * W * 0.24, -H / 2 + 1.4, -D / 2);
+    // interior maintenance catwalk with handrail & stanchions
+    put('metal', G.box(12, 1.4, D - 28), sx * (W / 2 - 7), -H * 0.08, -D / 2);
+    put('dark', G.box(0.8, 3.6, D - 28), sx * (W / 2 - 12.8), -H * 0.08 + 2.4, -D / 2);
+    put('hazard', G.box(1.2, 1.4, D - 28), sx * (W / 2 - 12.6), -H * 0.08, -D / 2);
+    // interior full-length cryo refuelling & coolant mains along upper & lower sidewalls
+    put('foil', G.cyl(3.2, 3.2, D - 34, 10), sx * (W / 2 - 5.5), H * 0.22, -D / 2, Math.PI / 2, 0, 0);
+    put('metal', G.cyl(2.1, 2.1, D - 34, 8), sx * (W / 2 - 5.5), H * 0.14, -D / 2, Math.PI / 2, 0, 0);
+    put('metal', G.cyl(1.8, 1.8, D - 34, 8), sx * (W / 2 - 4.8), -H * 0.34, -D / 2, Math.PI / 2, 0, 0);
+    // interior side control booth overlooking the berth
+    put('dark', G.box(10, 14, 48), sx * (W / 2 - 5.5), H * 0.24, -D * 0.56);
+    put('window', G.box(10.6, 7.5, 40), sx * (W / 2 - 5.5), H * 0.24, -D * 0.56);
+    // mouth frame & tactile hazard-striped blast-door jambs, hydraulic actuators & exterior fuel conduits
     put('dark', G.box(t + 12, H + 2 * t + 24, 16), sx * (W / 2 + t / 2), 0, 0);
-    // tactile hazard-striped blast-door jambs, hydraulic actuators & exterior fuel conduits
     put('hazard', G.box(8, H + 12, 4), sx * (W / 2 + 2), 0, 8.5);
     put('metal', G.cyl(3.2, 3.2, H * 0.65, 8), sx * (W / 2 + t + 8), 0, -4);
     put('metal', G.cyl(2.4, 2.4, D * 0.88, 8), sx * (W / 2 + t + 3.5), -H * 0.18, -D / 2);
@@ -475,6 +522,61 @@ function bayPod(k, a, r0, y, W, H, D) {
       put('dark', G.box(5, H + 2 * t + 8, 10), sx * (W / 2 + t + 2), 0, z);
     }
   }
+  // articulated hydraulic docking clamps, magnetic lock cradles, refuelling umbilicals & repair arms along berth
+  const stations = [-D * 0.24, -D * 0.5, -D * 0.76];
+  for (let si = 0; si < stations.length; si++) {
+    const z = stations[si];
+    for (const sx of [-1, 1]) {
+      // 1. Heavy hydraulic docking clamp arm protruding inward from sidewall
+      put('dark', G.box(10, 18, 14), sx * (W / 2 - 5.5), -H * 0.2, z);
+      put('metal', G.cyl(2.2, 2.2, 26, 8), sx * (W / 2 - 20), -H * 0.2 + 3, z, 0, 0, Math.PI / 2);
+      put('dark', G.cyl(3.0, 3.0, 12, 8), sx * (W / 2 - 12), -H * 0.2 + 3, z, 0, 0, Math.PI / 2);
+      put('metal', G.cyl(1.6, 1.6, 22, 8), sx * (W / 2 - 18), -H * 0.2 - 5, z, 0, 0, Math.PI / 2 + sx * 0.22);
+      // hazard-striped gripping clamp jaw & amber lock lamp
+      put('hazard', G.box(7, 15, 11), sx * (W / 2 - 34), -H * 0.2 + 2, z);
+      put('dark', G.box(5, 4, 12), sx * (W / 2 - 38), -H * 0.2 + 8, z);
+      put('dark', G.box(5, 4, 12), sx * (W / 2 - 38), -H * 0.2 - 4, z);
+      put('amber', G.box(2, 2.5, 6), sx * (W / 2 - 34), -H * 0.2 + 10.5, z);
+      // 2. Floor-mounted electromagnetic mag-lock pad with glowing blue coil & gold busbar
+      const mx = sx * W * 0.26;
+      put('dark', G.box(18, 3.2, 18), mx, -H / 2 + 2.6, z);
+      put('hazard', G.box(20, 1.2, 20), mx, -H / 2 + 1.5, z);
+      put('metal', G.torus(6.2, 1.3, 8, 16), mx, -H / 2 + 4.4, z, Math.PI / 2, 0, 0);
+      put('gold', G.torus(4.2, 0.85, 8, 16), mx, -H / 2 + 4.7, z, Math.PI / 2, 0, 0);
+      put('blue', G.cyl(2.6, 2.6, 1.4, 12), mx, -H / 2 + 4.6, z);
+      // 3. Sidewall magnetic tether emitter coil aimed at ship centerline
+      put('dark', G.cyl(6.5, 7.5, 6, 12), sx * (W / 2 - 4), H * 0.04, z + 18, 0, 0, Math.PI / 2);
+      put('gold', G.torus(4.8, 0.9, 8, 16), sx * (W / 2 - 7.5), H * 0.04, z + 18, 0, Math.PI / 2, 0);
+      put('blue', G.cyl(2.4, 2.4, 1.5, 10), sx * (W / 2 - 7.5), H * 0.04, z + 18, 0, 0, Math.PI / 2);
+      // 4. Articulated refuelling umbilical boom & flexible fuel hose dropping from upper cryo main
+      if (si !== 1) {
+        put('foil', G.cyl(3.8, 3.8, 16, 10), sx * (W / 2 - 11), H * 0.2, z - 16, Math.PI / 2, 0, 0);
+        put('metal', G.cyl(1.4, 1.4, 22, 8), sx * (W / 2 - 20), H * 0.14, z - 16, 0, 0, Math.PI / 2 - sx * 0.42);
+        put('dark', G.cyl(1.2, 1.2, 18, 8), sx * (W / 2 - 31), H * 0.02, z - 16, 0, 0, sx * 0.35);
+        put('hazard', G.cyl(2.1, 2.1, 4.5, 8), sx * (W / 2 - 35), -H * 0.06, z - 16, 0, 0, Math.PI / 2);
+        put('amber', G.cyl(1.2, 1.2, 1.2, 8), sx * (W / 2 - 37.5), -H * 0.06, z - 16, 0, 0, Math.PI / 2);
+      }
+      // 5. Deck service cabinets & cryogenic bottle racks along catwalk base
+      put('dark', G.box(7, 10, 14), sx * (W / 2 - 5), -H / 2 + 6, z - 20);
+      put('foil', G.cyl(2.2, 2.2, 9, 8), sx * (W / 2 - 10), -H / 2 + 5.5, z - 17);
+      put('foil', G.cyl(2.2, 2.2, 9, 8), sx * (W / 2 - 10), -H / 2 + 5.5, z - 23);
+    }
+  }
+  // overhead travelling repair gantry crane & twin articulated robotic welding/repair arms
+  const gz = -D * 0.44;
+  put('hazard', G.box(W - 14, 6.5, 8), 0, H / 2 - 12, gz);
+  put('dark', G.box(W - 14, 3, 11), 0, H / 2 - 15.5, gz);
+  for (const sx of [-1, 1]) {
+    // travelling repair trolley & articulated 2-joint robotic repair arm
+    const ax = sx * W * 0.24;
+    put('dark', G.box(14, 7, 13), ax, H / 2 - 18, gz);
+    put('metal', G.cyl(2.2, 2.4, 20, 8), ax - sx * 4, H / 2 - 28, gz, 0, 0, -sx * 0.36);
+    put('hazard', G.cyl(3.0, 3.0, 5, 8), ax - sx * 8, H / 2 - 37, gz, Math.PI / 2, 0, 0);
+    put('metal', G.cyl(1.6, 1.8, 16, 8), ax - sx * 12, H / 2 - 43, gz, 0, 0, sx * 0.48);
+    put('dark', G.box(5.5, 4.5, 6), ax - sx * 16, H / 2 - 49, gz);
+    put('amber', G.box(2.2, 2.2, 2.2), ax - sx * 16, H / 2 - 51.8, gz);
+    put('blue', G.cyl(1.1, 1.1, 3.5, 8), ax - sx * 19, H / 2 - 49, gz, 0, 0, Math.PI / 2);
+  }
   for (const sy of [-1, 1]) {
     put('dark', G.box(W + 2 * t + 24, t + 12, 16), 0, sy * (H / 2 + t / 2), 0);
     put('hazard', G.box(W + 6, 6, 4), 0, sy * (H / 2 + 3), 8.5);
@@ -482,10 +584,14 @@ function bayPod(k, a, r0, y, W, H, D) {
   // top spine vent cowls & Kapton thermal header box on roof of bay pod
   put('foil', G.box(W * 0.34, 10, D * 0.42), 0, H / 2 + t + 5, -D * 0.52);
   put('metal', G.box(W * 0.38, 3, D * 0.45), 0, H / 2 + t + 10.5, -D * 0.52);
+  // interior structural rib arches, caged overhead floodlights & wall stanchions
   for (let z = -D + 30; z < -20; z += 55) {
     put('dark', G.box(W, 8, 8), 0, H / 2 - 4, z);
-    put('light', G.box(W * 0.4, 1.5, 3), 0, H / 2 - 8.5, z);
-    for (const sx of [-1, 1]) put('dark', G.box(8, H, 8), sx * (W / 2 - 4), 0, z);
+    put('light', G.box(W * 0.44, 1.8, 3.4), 0, H / 2 - 8.5, z);
+    for (const sx of [-1, 1]) {
+      put('dark', G.box(8, H, 8), sx * (W / 2 - 4), 0, z);
+      put('amber', G.box(2.4, 2.4, 2.4), sx * (W / 2 - 9), H / 2 - 9.5, z);
+    }
   }
   const beacons = [], colliders = [];
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) beacons.push([at(sx * (W / 2 + t + 6), sy * (H / 2 + t + 6), 9), sy > 0 ? 0xffe0a0 : 0xff4030]);
@@ -665,7 +771,7 @@ function buildStation(M) {
     ringK.add('dark', G.box(70, 6, 8), mat([Math.cos(a) * 420, 34, Math.sin(a) * 420], [0, -a, 0]));
     if (i % 8 !== 0) ringK.add('window', G.box(40, 2, 22), mat([Math.cos(a) * 420, 34.5, Math.sin(a) * 420], [0, -a + Math.PI / 2, 0]));
   }
-  const ring = ringK.build(M, { uvTile: { hull: 40, dark: 30, hazard: 14, foil: 16 } });
+  const ring = ringK.build(M, { uvTile: { hull: 40, dark: 30, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } });
   ring.position.y = 120;
   root.add(ring);
   // solar arrays
@@ -732,7 +838,7 @@ function buildStation(M) {
     k.add('metal', G.sphere(16, 12, 8), mat([Math.cos(a) * 100, -265, Math.sin(a) * 100]));
   }
   const pods = [0, 1, 2, 3].map((i) => bayPod(k, Math.PI / 4 + i * Math.PI / 2, 478, -230, 220, 110, 340));
-  const body = k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } });
+  const body = k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } });
   root.add(body);
 
   const beacons = [];
@@ -892,7 +998,7 @@ function buildShipyard(M) {
   commSpire(k, [-80, 420, -60], 140);
   containers(k, r, [0, -200, 260], 0, 3, 2, 3);
   const pods = [Math.PI / 2, Math.PI, Math.PI * 1.5].map((a) => bayPod(k, a, 396, -120, 220, 110, 320));
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   // rotating habitat ring
   const ringK = new Kit();
   ringK.add('hull', G.torus(560, 26, 20, 192), mat([0, 0, 0], [Math.PI / 2, 0, 0]));
@@ -975,7 +1081,7 @@ function buildGate(M) {
   cryoTankCluster(k, r, [-120, -1100, 0], Math.PI, 1.0);
   radiatorArray(k, [0, -820, 0], 0, 320, 80, 6);
   commSpire(k, [64, -1036, 64], 120);
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   const horizon = new THREE.Mesh(new THREE.CircleGeometry(390, 96), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { uTime: { value: 0 }, uBoost: { value: 0 } },
@@ -1037,7 +1143,7 @@ function buildOutpost(M, seed = 77) {
   truss(k, 'rust', [0, 210, 0], [18, 490, -12], 24, 65);
   dish(k, [-80, 240, 60], 36, -0.5, 2.0);
   colliders.push({ p: new THREE.Vector3(0, 0, 0), r: 80 }, { p: new THREE.Vector3(0, 200, 0), r: 120 }, { p: new THREE.Vector3(0, -200, 0), r: 80 });
-  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   const beacons = [];
   for (let i = 0; i < 6; i++) {
     const s = beaconSprite(0xff2010, 60);
@@ -1193,7 +1299,7 @@ function buildSpaceport(M, style, seed) {
   cryoTankCluster(k, r, [-240, 18, -220], 0.5, 0.95);
   cargoCrane(k, [160, 2, -210], 0.8, 110);
   commSpire(k, [tx + 38, 8, tz - 34], 130);
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, rust: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, rust: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   root.userData = { beacons };
   const bays = [{ pos: new THREE.Vector3(0, 9, 0), dir: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(0, 0, 1), depth: 0, h: 0, pad: true },
     ...side.map(([x, z]) => ({ pos: new THREE.Vector3(x, 9, z), dir: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(-x, 0, -z).normalize(), depth: 0, h: 0, pad: true }))];
@@ -1231,7 +1337,7 @@ function buildHabitat(M, seed) {
     const a = i * Math.PI * 2 / 3 + 0.3;
     k.add('hull', G.rbox(70, 50, 70, 6), mat([Math.cos(a) * 115, -330, Math.sin(a) * 115], [0, Math.atan2(Math.cos(a), Math.sin(a)), 0]));
   }
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   const ringK = new Kit();
   for (const y of [120, 300]) {
     ringK.add('hull', G.torus(520, 36, 16, 96), mat([0, y, 0], [Math.PI / 2, 0, 0]));
@@ -1300,7 +1406,7 @@ function buildTower(M, seed) {
     cargoCrane(k, [Math.cos(a) * 165, 68, Math.sin(a) * 165], -a, 95);
   }
   const pods = [0, 1, 2].map((i) => bayPod(k, i * Math.PI * 2 / 3 + 0.5, 190, -60, 200, 100, 300));
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   const beacons = [];
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(0, topY + 410, 0), 0xffc040, 90, 0, 0.6);
@@ -1349,7 +1455,7 @@ function buildDen(M, seed) {
   truss(k, 'rust', [0, 350, 0], [10, 560, 30], 26, 55);
   dish(k, [-120, 470, 60], 50, -0.4, 2.2);
   const pods = [0, 1, 2].map((i) => bayPod(k, i * Math.PI * 2 / 3, 280, -60, 200, 100, 300));
-  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hull: 40, hazard: 14, foil: 16 } }));
+  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hull: 40, hazard: 14, foil: 16, dockDeck: 42, dockWall: 30 } }));
   const beacons = [];
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(10, 835, 30), 0xff2010, 90, 0, 0.7);

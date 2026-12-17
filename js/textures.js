@@ -530,6 +530,164 @@ export function kaptonFoilMaps(size = 256, seed = 51) {
   return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 3.8), false) };
 }
 
+// Industrial docking bay deck plating: bolted steel floor plates, grated service trenches,
+// painted approach chevrons, alignment lines, oil/thruster grime, and stencil markings.
+export function dockDeckMaps(size = 512, seed = 61) {
+  const r = rng(seed);
+  const col = canvas(size), hgt = canvas(size), rough = canvas(size);
+  const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true }), rg = rough.getContext('2d');
+  c.fillStyle = '#3b4048'; c.fillRect(0, 0, size, size);
+  h.fillStyle = '#909090'; h.fillRect(0, 0, size, size);
+  rg.fillStyle = 'rgb(165,165,165)'; rg.fillRect(0, 0, size, size);
+
+  const step = size / 8;
+  for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) {
+    const px = gx * step, py = gy * step;
+    const tone = 56 + Math.floor(r() * 24);
+    c.fillStyle = `rgb(${tone},${tone + 3},${tone + 7})`;
+    c.fillRect(px + 2, py + 2, step - 4, step - 4);
+    const hv = 132 + Math.floor(r() * 28);
+    h.fillStyle = `rgb(${hv},${hv},${hv})`;
+    h.fillRect(px + 2, py + 2, step - 4, step - 4);
+    const rv = 135 + Math.floor(r() * 65);
+    rg.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rg.fillRect(px + 2, py + 2, step - 4, step - 4);
+    // panel seam groove
+    c.strokeStyle = 'rgba(18,20,24,0.85)'; c.lineWidth = 2; c.strokeRect(px + 1, py + 1, step - 2, step - 2);
+    h.strokeStyle = '#383838'; h.lineWidth = 2; h.strokeRect(px + 1, py + 1, step - 2, step - 2);
+    // corner hex bolts
+    c.fillStyle = 'rgba(175,182,190,0.65)';
+    h.fillStyle = '#dcdcdc';
+    for (const [bx, by] of [[6, 6], [step - 8, 6], [6, step - 8], [step - 8, step - 8]]) {
+      c.fillRect(px + bx, py + by, 2.5, 2.5);
+      h.fillRect(px + bx, py + by, 2.5, 2.5);
+    }
+    // grated service trench on selected deck columns
+    if (gx === 1 || gx === 6) {
+      c.fillStyle = '#1b1e23'; c.fillRect(px + 8, py + 6, step - 16, step - 12);
+      h.fillStyle = '#242424'; h.fillRect(px + 8, py + 6, step - 16, step - 12);
+      c.fillStyle = '#5c636e'; h.fillStyle = '#b8b8b8';
+      for (let sy = py + 10; sy < py + step - 8; sy += 6) {
+        c.fillRect(px + 9, sy, step - 18, 2);
+        h.fillRect(px + 9, sy, step - 18, 2);
+      }
+    }
+  }
+  // painted yellow berth boundary rails & white dashed centerline
+  c.fillStyle = '#c89222';
+  c.fillRect(size * 0.24, 0, 10, size);
+  c.fillRect(size * 0.76 - 10, 0, 10, size);
+  c.fillStyle = 'rgba(225,228,232,0.72)';
+  for (let y = 12; y < size; y += 64) c.fillRect(size * 0.5 - 4, y, 8, 34);
+  // painted alignment chevrons pointing inward
+  c.strokeStyle = 'rgba(222,162,38,0.82)'; c.lineWidth = 8;
+  for (const cy of [size * 0.25, size * 0.75]) {
+    c.beginPath();
+    c.moveTo(size * 0.36, cy + 28); c.lineTo(size * 0.5, cy - 12); c.lineTo(size * 0.64, cy + 28);
+    c.stroke();
+  }
+  // deck stencil markings
+  c.fillStyle = 'rgba(230,224,200,0.62)';
+  c.font = 'bold 16px monospace';
+  c.fillText('MAG-LOCK ZONE', size * 0.34, size * 0.48);
+  c.fillText('CLEARANCE 40M', size * 0.34, size * 0.94);
+  // exhaust scorch & oil stains
+  for (let i = 0; i < 90; i++) {
+    const x = r() * size, y = r() * size, rad = 10 + r() * 34;
+    const g = c.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, `rgba(14,15,18,${0.12 + r() * 0.16})`); g.addColorStop(1, 'rgba(14,15,18,0)');
+    c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  return {
+    map: toTexture(col, true),
+    normalMap: toTexture(normalFromHeight(hgt, 3.2), false),
+    roughnessMap: toTexture(rough, false),
+  };
+}
+
+// Industrial docking bay bulkhead walls: ribbed blast panels, lower hazard skirt,
+// service access hatches, pipe trays, stencils, and subtle illuminated fixture strips.
+export function dockBulkheadMaps(size = 512, seed = 71) {
+  const r = rng(seed);
+  const col = canvas(size), hgt = canvas(size), rough = canvas(size), em = canvas(size);
+  const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true }), rg = rough.getContext('2d'), e = em.getContext('2d');
+  c.fillStyle = '#474d56'; c.fillRect(0, 0, size, size);
+  h.fillStyle = '#909090'; h.fillRect(0, 0, size, size);
+  rg.fillStyle = 'rgb(148,148,148)'; rg.fillRect(0, 0, size, size);
+  e.fillStyle = '#000'; e.fillRect(0, 0, size, size);
+
+  const cols = 8, rows = 4, cw = size / cols, ch = size / rows;
+  for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+    const px = gx * cw, py = gy * ch;
+    const t = 68 + Math.floor(r() * 26);
+    c.fillStyle = `rgb(${t},${t + 4},${t + 9})`;
+    c.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+    h.fillStyle = `rgb(${135 + Math.floor(r() * 24)},${135 + Math.floor(r() * 24)},${135 + Math.floor(r() * 24)})`;
+    h.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+    // vertical structural stiffener ribs
+    c.fillStyle = 'rgb(44,48,54)'; c.fillRect(px, py, 5, ch);
+    h.fillStyle = '#d8d8d8'; h.fillRect(px, py, 5, ch);
+    // recessed maintenance hatch on alternating panels
+    if ((gx + gy) % 3 === 0) {
+      c.fillStyle = '#2d3239'; c.fillRect(px + 12, py + 18, cw - 24, ch - 36);
+      h.fillStyle = '#4a4a4a'; h.fillRect(px + 12, py + 18, cw - 24, ch - 36);
+      c.strokeStyle = '#6c7480'; c.lineWidth = 2; c.strokeRect(px + 14, py + 20, cw - 28, ch - 40);
+      // hatch vents
+      c.fillStyle = '#181b20';
+      for (let vy = py + 28; vy < py + ch - 28; vy += 9) c.fillRect(px + 18, vy, cw - 36, 4);
+    }
+    // corner rivets
+    c.fillStyle = '#9aa3b0'; h.fillStyle = '#ececec';
+    for (const [bx, by] of [[9, 8], [cw - 11, 8], [9, ch - 10], [cw - 11, ch - 10]]) {
+      c.fillRect(px + bx, py + by, 2.5, 2.5);
+      h.fillRect(px + bx, py + by, 2.5, 2.5);
+    }
+  }
+  // horizontal structural girder bands & cable chase
+  for (const y of [0, size * 0.25, size * 0.72]) {
+    c.fillStyle = '#2b2f36'; c.fillRect(0, y, size, 12);
+    h.fillStyle = '#e0e0e0'; h.fillRect(0, y, size, 12);
+  }
+  // lower yellow/black hazard dado band
+  const hy = size * 0.84, hh = 26;
+  c.fillStyle = '#1c1e22'; c.fillRect(0, hy, size, hh);
+  c.fillStyle = '#c88c1e';
+  for (let x = -hh; x < size + hh; x += 32) {
+    c.beginPath(); c.moveTo(x, hy + hh); c.lineTo(x + 16, hy + hh); c.lineTo(x + 16 + hh, hy); c.lineTo(x + hh, hy); c.closePath(); c.fill();
+  }
+  // industrial wall stencil markings
+  const labels = ['BAY 04', 'MAG-CLAMP', 'FUEL LINE', 'HV-440V', 'REPAIR', 'AIRLOCK'];
+  c.fillStyle = 'rgba(232,226,210,0.75)';
+  c.font = 'bold 14px monospace';
+  for (let i = 0; i < 4; i++) {
+    c.fillText(labels[i % labels.length], 14 + i * (size / 4), size * 0.79);
+  }
+  // subtle illuminated wall sconce fixtures & amber status dots in emissive map
+  for (let gx = 0; gx < cols; gx++) {
+    const px = gx * cw;
+    // cool industrial sconce under upper girder
+    c.fillStyle = '#d4e2f0'; c.fillRect(px + 14, size * 0.25 + 14, cw - 28, 5);
+    e.fillStyle = '#8aa8c8'; e.fillRect(px + 14, size * 0.25 + 14, cw - 28, 5);
+    // amber safety pilot light above hazard dado
+    if (gx % 2 === 0) {
+      c.fillStyle = '#ff9c38'; c.fillRect(px + cw * 0.5 - 5, size * 0.81, 10, 4);
+      e.fillStyle = '#ff8c28'; e.fillRect(px + cw * 0.5 - 5, size * 0.81, 10, 4);
+    }
+  }
+  // grime streaks
+  for (let i = 0; i < 50; i++) {
+    const x = r() * size, y = r() * size, w = 2 + r() * 5, len = 18 + r() * 70;
+    c.fillStyle = `rgba(14,16,20,${0.12 + r() * 0.16})`;
+    c.fillRect(x, y, w, len);
+  }
+  return {
+    map: toTexture(col, true),
+    normalMap: toTexture(normalFromHeight(hgt, 3.0), false),
+    roughnessMap: toTexture(rough, false),
+    emissiveMap: toTexture(em, true),
+  };
+}
+
 // Radial engine-throat gradient: white-hot centre, injector rings and vanes, cooler lip.
 export function engineCoreTexture(size = 128) {
   const c = canvas(size);
