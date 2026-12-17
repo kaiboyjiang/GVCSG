@@ -1089,8 +1089,8 @@ function tryDock() {
 
 // ---------------------------------------------------------------- docking / undocking / jump cinematics
 const cine = { mode: null, t: 0, dur: 1, path: null, bay: null, gate: null, to: null, from: null, warpFx: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), ext: new THREE.Vector3(), q0: new THREE.Quaternion(), c0: new THREE.Vector3(), cq0: new THREE.Quaternion(), prev: new THREE.Vector3(), ending: false, crossed: false };
-const bayLight1 = new THREE.PointLight(0xdce8ff, 0, 480, 0);
-const bayLight2 = new THREE.PointLight(0xffb45c, 0, 440, 0);
+const bayLight1 = new THREE.PointLight(0xe6eef8, 0, 480, 0);
+const bayLight2 = new THREE.PointLight(0xcbd6e2, 0, 440, 0);
 scene.add(bayLight1, bayLight2);
 const _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4(), _ct = new THREE.Vector3(), _pq = new THREE.Quaternion();
 function bayWorld(dock, i) {
@@ -1149,8 +1149,8 @@ function startCine(mode, bay, path, dur, caption) {
   if ((mode === 'docking' || mode === 'undocking') && bay && !bay.pad) {
     bayLight1.position.copy(bay.pos).addScaledVector(bay.dir, -bay.depth * 0.32).addScaledVector(Y, bay.h * 0.28);
     bayLight2.position.copy(bay.pos).addScaledVector(bay.dir, -bay.depth * 0.78).addScaledVector(Y, bay.h * 0.1);
-    bayLight1.intensity = 3.6;
-    bayLight2.intensity = 3.0;
+    bayLight1.intensity = 2.4;
+    bayLight2.intensity = 2.0;
   } else {
     bayLight1.intensity = 0;
     bayLight2.intensity = 0;

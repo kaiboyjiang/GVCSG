@@ -141,12 +141,12 @@ export function livery(name, env) {
   const stripe = { s: L.stripes, color: L.accent, pin: L.pin || L.second };
   const engColor = new THREE.Color(L.eng[0], L.eng[1], L.eng[2]);
   const M = {
-    hull: untile(new THREE.MeshStandardMaterial({ map: h.map, normalMap: h.normalMap, roughnessMap: h.roughnessMap, metalness: 0.35, roughness: 0.55, envMap: env, envMapIntensity: 0.9 }), h, stripe),
-    accent: untile(new THREE.MeshStandardMaterial({ map: a.map, normalMap: a.normalMap, roughnessMap: a.roughnessMap, metalness: 0.3, roughness: 0.5, envMap: env, envMapIntensity: 0.9 }), a),
-    dark: untile(new THREE.MeshStandardMaterial({ map: d.map, normalMap: d.normalMap, roughnessMap: d.roughnessMap, metalness: 0.75, roughness: 0.45, envMap: env, envMapIntensity: 1.0 }), d),
-    metal: new THREE.MeshStandardMaterial({ color: 0x8a8d92, metalness: 1.0, roughness: 0.28, envMap: env, envMapIntensity: 1.2 }),
-    gun: new THREE.MeshStandardMaterial({ color: 0x2c2e31, metalness: 0.9, roughness: 0.35, envMap: env, envMapIntensity: 1.0 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x0a0e12, metalness: 0.1, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, envMap: env, envMapIntensity: 1.6, emissive: new THREE.Color(0.012, 0.016, 0.02), transparent: true, opacity: 0.62 }),
+    hull: untile(new THREE.MeshStandardMaterial({ map: h.map, normalMap: h.normalMap, roughnessMap: h.roughnessMap, metalness: 0.22, roughness: 0.76, envMap: env, envMapIntensity: 0.38 }), h, stripe),
+    accent: untile(new THREE.MeshStandardMaterial({ map: a.map, normalMap: a.normalMap, roughnessMap: a.roughnessMap, metalness: 0.18, roughness: 0.74, envMap: env, envMapIntensity: 0.38 }), a),
+    dark: untile(new THREE.MeshStandardMaterial({ map: d.map, normalMap: d.normalMap, roughnessMap: d.roughnessMap, metalness: 0.5, roughness: 0.7, envMap: env, envMapIntensity: 0.4 }), d),
+    metal: new THREE.MeshStandardMaterial({ color: 0x8a8d92, metalness: 0.72, roughness: 0.52, envMap: env, envMapIntensity: 0.5 }),
+    gun: new THREE.MeshStandardMaterial({ color: 0x2c2e31, metalness: 0.65, roughness: 0.58, envMap: env, envMapIntensity: 0.42 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x0a0e12, metalness: 0.1, roughness: 0.12, clearcoat: 0.55, clearcoatRoughness: 0.12, envMap: env, envMapIntensity: 0.72, emissive: new THREE.Color(0.012, 0.016, 0.02), transparent: true, opacity: 0.62 }),
     nozzle: nozzleMaterial(env, engColor),
     engine: new THREE.MeshBasicMaterial({ color: engColor.clone().multiplyScalar(2.6), map: coreTex() }),
     light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5) }),
@@ -179,7 +179,7 @@ const coreTex = () => (coreTexture ||= engineCoreTexture());
 
 // Bell nozzles glow from the throat outwards on their inner wall; lathe profiles put the throat at uv.y = 1.
 function nozzleMaterial(env, engColor) {
-  const m = new THREE.MeshStandardMaterial({ color: 0x4a4540, metalness: 0.9, roughness: 0.34, envMap: env, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ color: 0x4a4540, metalness: 0.68, roughness: 0.56, envMap: env, envMapIntensity: 0.42, side: THREE.DoubleSide });
   const heat = new THREE.Color(1.0, 0.42, 0.12).lerp(engColor, 0.55).multiplyScalar(2.2);
   m.defines = { USE_UV: '' };
   m.onBeforeCompile = (sh) => {
@@ -1034,7 +1034,7 @@ function decalMaterial(kind, dark) {
   const map = new THREE.CanvasTexture(cv);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  const m = new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, metalness: 0.3, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const m = new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, metalness: 0.15, roughness: 0.78, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   m.userData.noShadow = true;
   m.userData.aspect = cv.width / cv.height;
   decalMats.set(key, m);

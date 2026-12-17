@@ -419,21 +419,21 @@ export function stationMaterials(env) {
   const dDeck = dockDeckMaps(512, 61);
   const dWall = dockBulkheadMaps(512, 71);
   const m = {
-    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.58, roughness: 0.58, envMap: env, envMapIntensity: 0.68 }), hull),
-    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.82, roughness: 0.48, envMap: env, envMapIntensity: 0.68 }), dark),
-    metal: new THREE.MeshStandardMaterial({ color: 0x9aa2ac, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), metalness: 0.9, roughness: 0.34, envMap: env, envMapIntensity: 0.9 }),
-    hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.55 }),
-    foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
-    dockDeck: new THREE.MeshStandardMaterial({ map: dDeck.map, normalMap: dDeck.normalMap, roughnessMap: dDeck.roughnessMap, metalness: 0.52, roughness: 0.62, envMap: env, envMapIntensity: 0.85 }),
-    dockWall: new THREE.MeshStandardMaterial({ map: dWall.map, normalMap: dWall.normalMap, roughnessMap: dWall.roughnessMap, emissiveMap: dWall.emissiveMap, emissive: new THREE.Color(1.45, 1.38, 1.25), metalness: 0.62, roughness: 0.54, envMap: env, envMapIntensity: 0.8 }),
-    window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, emissiveMap: win.emissiveMap, emissive: new THREE.Color(2.2, 1.95, 1.6), metalness: 0.55, roughness: 0.42, envMap: env, envMapIntensity: 0.55 }),
-    solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, metalness: 0.72, roughness: 0.2, envMap: env, envMapIntensity: 1.2, side: THREE.DoubleSide }),
+    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.36, roughness: 0.78, envMap: env, envMapIntensity: 0.3 }), hull),
+    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.52, roughness: 0.74, envMap: env, envMapIntensity: 0.3 }), dark),
+    metal: new THREE.MeshStandardMaterial({ color: 0x9aa2ac, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), metalness: 0.66, roughness: 0.58, envMap: env, envMapIntensity: 0.4 }),
+    hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, metalness: 0.16, roughness: 0.86, envMap: env, envMapIntensity: 0.24 }),
+    foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.74, roughness: 0.46, envMap: env, envMapIntensity: 0.5 }),
+    dockDeck: new THREE.MeshStandardMaterial({ map: dDeck.map, normalMap: dDeck.normalMap, roughnessMap: dDeck.roughnessMap, metalness: 0.3, roughness: 0.84, envMap: env, envMapIntensity: 0.32 }),
+    dockWall: new THREE.MeshStandardMaterial({ map: dWall.map, normalMap: dWall.normalMap, roughnessMap: dWall.roughnessMap, emissiveMap: dWall.emissiveMap, emissive: new THREE.Color(1.22, 1.3, 1.38), metalness: 0.36, roughness: 0.8, envMap: env, envMapIntensity: 0.3 }),
+    window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, emissiveMap: win.emissiveMap, emissive: new THREE.Color(1.95, 2.02, 2.08), metalness: 0.35, roughness: 0.58, envMap: env, envMapIntensity: 0.3 }),
+    solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, metalness: 0.52, roughness: 0.38, envMap: env, envMapIntensity: 0.52, side: THREE.DoubleSide }),
     light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.2, 4.1) }),
     amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 3.1, 0.65) }),
     red: new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 0.6, 0.3) }),
     blue: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.5, 8) }),
     hangar: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.45, 1.2) }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.95, roughness: 0.32, envMap: env, envMapIntensity: 1.1 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.7, roughness: 0.54, envMap: env, envMapIntensity: 0.45 }),
   };
   m.light.userData.noShadow = m.amber.userData.noShadow = m.red.userData.noShadow = m.blue.userData.noShadow = m.hangar.userData.noShadow = true;
   return m;
@@ -444,6 +444,163 @@ export function beaconSprite(color, size) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   s.scale.setScalar(size);
   return s;
+}
+
+// ---------------------------------------------------------------- animated industrial warning signs & orbital billboards
+const _signTexCache = new Map();
+function makeSignTexture(kind) {
+  if (_signTexCache.has(kind)) return _signTexCache.get(kind);
+  const cv = document.createElement('canvas');
+  const isAd = kind === 'helion' || kind === 'caldera' || kind === 'refit' || kind === 'transit';
+  cv.width = 512; cv.height = isAd ? 256 : 192;
+  const g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  // dark matte housing background
+  g.fillStyle = '#0d1014';
+  g.fillRect(0, 0, W, H);
+
+  if (!isAd) {
+    // tactile industrial warning sign with top/bottom hazard bands & stencil lettering
+    const pal = {
+      maglock:   { bg: '#19140b', bar: '#e8a824', fg: '#ffd466', sub: '#d8b060', t1: 'WARNING // MAG-LOCK', t2: 'CRADLE ACTIVE - STAY CLEAR' },
+      clearance: { bg: '#0c151c', bar: '#64c2dc', fg: '#d6f0fa', sub: '#8ec4d8', t1: 'DOCKING CLEARANCE',   t2: 'MAX APPROACH 40 M/S' },
+      thrusters: { bg: '#1c100c', bar: '#e25428', fg: '#ffb07a', sub: '#e08056', t1: 'CAUTION: NO THRUSTERS', t2: 'ACTIVE CRYO-FUELING BAY' },
+      depress:   { bg: '#1c0d0e', bar: '#dc3228', fg: '#ffc4be', sub: '#e07a72', t1: 'BAY DEPRESSURIZED',   t2: 'VACUUM SUITS MANDATORY' },
+    }[kind] || { bg: '#19140b', bar: '#e8a824', fg: '#ffd466', sub: '#d8b060', t1: 'CAUTION', t2: 'INDUSTRIAL ZONE' };
+
+    g.fillStyle = pal.bg;
+    g.fillRect(8, 8, W - 16, H - 16);
+
+    // diagonal hazard bands top & bottom
+    for (const y0 of [10, H - 30]) {
+      g.save();
+      g.beginPath(); g.rect(10, y0, W - 20, 20); g.clip();
+      g.fillStyle = pal.bar; g.fillRect(10, y0, W - 20, 20);
+      g.fillStyle = '#121316';
+      for (let x = -40; x < W + 40; x += 34) {
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 17, y0); g.lineTo(x + 4, y0 + 20); g.lineTo(x - 13, y0 + 20); g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+
+    g.strokeStyle = pal.bar; g.lineWidth = 4;
+    g.strokeRect(10, 10, W - 20, H - 20);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = pal.fg;
+    g.font = 'bold 34px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText(pal.t1, W / 2, H * 0.45);
+    g.fillStyle = pal.sub;
+    g.font = 'bold 21px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText(pal.t2, W / 2, H * 0.68);
+  } else {
+    // retro-industrial aerospace orbital billboard advertisement
+    const ad = {
+      helion:  { bg: '#10161d', accent: '#e08a2c', hi: '#dce8f2', sub: '#9cb2c4', brand: 'HELION HEAVY IND.',   tag: 'ORE TO ORBIT · CLASS-IV REACTORS', ticker: '/// KALTOS SECTOR EST. 2184 /// CERTIFIED FUSION CORES /// FLEET CONTRACTS OPEN ///' },
+      caldera: { bg: '#0e161c', accent: '#58b4d0', hi: '#e2eff8', sub: '#9ab6c8', brand: 'CALDERA DRIVEWORKS',  tag: 'THRUST YOU CAN TRUST',             ticker: '/// MILITARY & SURVEY PROPULSION /// ION & PLASMA BELLS /// ZERO-G WARRANTY ///' },
+      refit:   { bg: '#13161a', accent: '#d89b30', hi: '#eef2f6', sub: '#a4b0bc', brand: 'ORBITAL REFIT & FUEL', tag: '24/7 MAG-DOCK · HULL PATCH · CRYO-H2', ticker: '/// BERTHS OPEN NOW /// FAST REARM & ARMOR WELDING /// ALL HULL CLASSES ///' },
+      transit: { bg: '#10151b', accent: '#8ca8c4', hi: '#e8eef4', sub: '#9cb0c2', brand: 'KALTOS TRANSIT AUTH.', tag: 'JUMP GATE TOLLS · CLEARANCE REQ.',  ticker: '/// REPORT UNLICENSED SALVAGE /// KEEP APPROACH LANES CLEAR /// SECTOR SECURITY ///' },
+    }[kind];
+
+    g.fillStyle = ad.bg;
+    g.fillRect(6, 6, W - 12, H - 12);
+    // subtle industrial grid
+    g.strokeStyle = 'rgba(200,220,240,0.06)'; g.lineWidth = 1;
+    for (let x = 32; x < W; x += 32) { g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H - 44); g.stroke(); }
+    for (let y = 32; y < H - 44; y += 32) { g.beginPath(); g.moveTo(8, y); g.lineTo(W - 8, y); g.stroke(); }
+
+    // left industrial emblem badge
+    g.fillStyle = ad.accent;
+    g.fillRect(22, 26, 86, 86);
+    g.fillStyle = ad.bg;
+    g.beginPath(); g.arc(65, 69, 28, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = ad.accent; g.lineWidth = 6;
+    g.beginPath(); g.arc(65, 69, 17, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = ad.accent;
+    g.fillRect(36, 65, 58, 8);
+
+    // brand & slogan
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = ad.hi;
+    g.font = 'bold 34px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText(ad.brand, 126, 56);
+    g.fillStyle = ad.accent;
+    g.fillRect(126, 80, W - 150, 3);
+    g.fillStyle = ad.sub;
+    g.font = 'bold 20px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText(ad.tag, 126, 108);
+
+    // industrial spec stamps
+    g.fillStyle = 'rgba(220,235,248,0.14)';
+    g.fillRect(22, 134, W - 44, 54);
+    g.strokeStyle = 'rgba(220,235,248,0.28)'; g.lineWidth = 1.5;
+    g.strokeRect(22, 134, W - 44, 54);
+    g.fillStyle = ad.hi;
+    g.font = 'bold 17px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText('SECTOR SPEC 09-A   //   DOCKING BAY TELEMETRY LINKED', 36, 162);
+
+    // bottom scrolling ticker band (bottom 18% of UV height)
+    g.fillStyle = ad.accent;
+    g.fillRect(6, H - 44, W - 12, 38);
+    g.fillStyle = '#0c0f12';
+    g.font = 'bold 19px "Share Tech Mono", ui-monospace, monospace';
+    g.fillText(ad.ticker, 14, H - 25);
+
+    g.strokeStyle = ad.accent; g.lineWidth = 4;
+    g.strokeRect(6, 6, W - 12, H - 12);
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  _signTexCache.set(kind, tex);
+  return tex;
+}
+
+export function createSignMesh(kind, w, h, phase = 0, doubleSided = false) {
+  const isAd = kind === 'helion' || kind === 'caldera' || kind === 'refit' || kind === 'transit';
+  const tex = makeSignTexture(kind);
+  const matSign = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uMap: { value: tex },
+      uMode: { value: isAd ? 1.0 : 0.0 },
+      uPhase: { value: phase },
+    },
+    side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform float uTime, uMode, uPhase;
+      uniform sampler2D uMap;
+      varying vec2 vUv;
+      void main() {
+        vec2 uv = vUv;
+        if (uMode > 0.5 && uv.y < 0.175) {
+          uv.x = fract(uv.x + uTime * 0.075 + uPhase);
+        }
+        vec3 col = texture2D(uMap, uv).rgb;
+        // tactile LED/CRT scanline & subtle dot matrix
+        float scan = 0.88 + 0.12 * sin(vUv.y * 190.0);
+        float grid = 0.94 + 0.06 * sin(vUv.x * 260.0);
+        float pulse = 1.0;
+        if (uMode < 0.5) {
+          // sharp industrial caution flash (alternates bright/dim, always legible)
+          float cyc = fract(uTime * 1.15 + uPhase);
+          float flash = smoothstep(0.0, 0.06, cyc) * (1.0 - smoothstep(0.46, 0.54, cyc));
+          pulse = mix(0.32, 1.55, flash);
+        } else {
+          // animated billboard scan sweep + subtle fluorescent ballast micro-flicker
+          float sweep = exp(-pow(fract(vUv.y - uTime * 0.22 + uPhase) - 0.5, 2.0) * 90.0);
+          float flick = 0.96 + 0.04 * sin(uTime * 31.0 + uPhase * 12.0);
+          pulse = (1.18 + sweep * 0.28) * flick;
+        }
+        gl_FragColor = vec4(col * scan * grid * pulse, 1.0);
+      }`,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matSign);
+  return mesh;
 }
 
 // ---------------------------------------------------------------- enclosed docking bay
@@ -593,21 +750,70 @@ function bayPod(k, a, r0, y, W, H, D) {
       put('amber', G.box(2.4, 2.4, 2.4), sx * (W / 2 - 9), H / 2 - 9.5, z);
     }
   }
-  const beacons = [], colliders = [];
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) beacons.push([at(sx * (W / 2 + t + 6), sy * (H / 2 + t + 6), 9), sy > 0 ? 0xffe0a0 : 0xff4030]);
+  const beacons = [], colliders = [], signs = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) beacons.push([at(sx * (W / 2 + t + 6), sy * (H / 2 + t + 6), 9), sy > 0 ? 0xddeeff : 0xff4030, 34, sy > 0 ? 0.0 : 0.5, 1.2]);
+  // sequenced chasing approach runway running lights along bay mouth & interior rails
+  for (let ri = 0; ri < 5; ri++) {
+    const rz = 6 - ri * ((D - 36) / 4);
+    const ph = -ri * 0.16;
+    for (const sx of [-1, 1]) {
+      beacons.push([at(sx * (W / 2 - 7), -H / 2 + 8, rz), 0xc8e8ff, 18, ph, 1.5]);
+      beacons.push([at(sx * (W / 2 - 7), H / 2 - 11, rz), 0xffb84c, 16, ph + 0.08, 1.5]);
+    }
+  }
+  // flashing industrial warning signs: outer mouth clearance, rear blast door mag-lock, side fueling walls
+  const addBaySign = (kind, sw, sh, x, yy, z, ryy, ph) => {
+    const m = createSignMesh(kind, sw, sh, ph, false);
+    m.position.copy(at(x, yy, z));
+    m.rotation.set(0, ry + ryy, 0);
+    signs.push(m);
+  };
+  addBaySign('clearance', Math.min(72, W * 0.42), 20, 0, H / 2 + t + 14, 9.5, 0, 0.0);
+  addBaySign('maglock', Math.min(64, W * 0.36), 18, 0, H * 0.25, -D + 5.8, 0, 0.25);
+  for (const sx of [-1, 1]) {
+    addBaySign('thrusters', 44, 15, sx * (W / 2 - 5.2), H * 0.18, -D * 0.34, -sx * Math.PI / 2, sx > 0 ? 0.5 : 0.0);
+  }
   for (let z = -D; z <= 0; z += 40) {
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) colliders.push(at(sx * (W / 2 + 22), sy * H / 4, z));
     for (const sx of [-1, 0, 1]) for (const sy of [-1, 1]) colliders.push(at(sx * W / 3, sy * (H / 2 + 22), z));
   }
   for (const sx of [-1, 0, 1]) colliders.push(at(sx * W / 3, 0, -D - 22));
-  return { bay: { pos: mouth, dir: Z, depth: D, h: H }, beacons, colliders };
+  return { bay: { pos: mouth, dir: Z, depth: D, h: H }, beacons, colliders, signs };
 }
-function finishPods(pods, addBeacon, colliders) {
+function finishPods(pods, addBeacon, colliders, root = null) {
+  const timedMats = [];
   pods.forEach((pd, i) => {
-    pd.beacons.forEach(([p, col], j) => addBeacon(p, col, 34, i * 0.13 + j * 0.25, 1.2));
+    pd.beacons.forEach((b, j) => {
+      const [p, col, sz = 34, ph = i * 0.13 + j * 0.25, rt = 1.2] = b;
+      addBeacon(p, col, sz, ph + i * 0.07, rt);
+    });
+    if (root && pd.signs) {
+      for (const s of pd.signs) { root.add(s); timedMats.push(s.material); }
+    }
     for (const p of pd.colliders) colliders.push({ p, r: 26 });
   });
+  if (root && timedMats.length) {
+    root.userData.timed = (root.userData.timed || []).concat(timedMats);
+  }
   return pods.map((pd) => pd.bay);
+}
+
+// heavy bolted gantry frame + animated double-sided orbital billboard advertisement + blinking corner beacons
+function addBillboardGantry(k, root, addBeacon, pos, rotY, w, h, kind, phase = 0) {
+  const c = Math.cos(rotY), s = Math.sin(rotY);
+  const at = (lx, ly, lz) => [pos[0] + lx * c + lz * s, pos[1] + ly, pos[2] - lx * s + lz * c];
+  // steel frame rails & side trusses
+  k.add('dark', G.box(w + 14, 7, 7), mat(at(0, h / 2 + 4, 0), [0, rotY, 0]));
+  k.add('dark', G.box(w + 14, 7, 7), mat(at(0, -h / 2 - 4, 0), [0, rotY, 0]));
+  for (const sx of [-1, 1]) {
+    k.add('metal', G.box(7, h + 16, 7), mat(at(sx * (w / 2 + 4), 0, 0), [0, rotY, 0]));
+    addBeacon(new THREE.Vector3(...at(sx * (w / 2 + 6), h / 2 + 9, 0)), 0xff4028, 28, phase + (sx > 0 ? 0.5 : 0), 1.1);
+  }
+  const mesh = createSignMesh(kind, w, h, phase, true);
+  mesh.position.set(...pos);
+  mesh.rotation.y = rotY;
+  root.add(mesh);
+  root.userData.timed = (root.userData.timed || []).concat(mesh.material);
 }
 
 // ---------------------------------------------------------------- shared station detail
@@ -854,7 +1060,11 @@ function buildStation(M) {
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4;
   }
-  root.userData = { ring, beacons };
+  root.userData = { ring, beacons, timed: [] };
+  const adKit = new Kit();
+  addBillboardGantry(adKit, root, addBeacon, [0, 310, 290], 0, 190, 92, 'helion', 0.0);
+  addBillboardGantry(adKit, root, addBeacon, [0, 310, -290], Math.PI, 190, 92, 'refit', 0.45);
+  root.add(adKit.build(M, { uvTile: { dark: 30, metal: 30 } }));
   // collision proxies (local space)
   const colliders = [];
   for (let y = -380; y <= 380; y += 60) colliders.push({ p: new THREE.Vector3(0, y, 0), r: 85 });
@@ -866,7 +1076,7 @@ function buildStation(M) {
     const a = i * Math.PI / 2 + Math.PI / 4;
     for (let d = 100; d <= 460; d += 45) colliders.push({ p: new THREE.Vector3(Math.cos(a) * d, -230, Math.sin(a) * d), r: 45 });
   }
-  return { root, colliders, bays: finishPods(pods, addBeacon, colliders) };
+  return { root, colliders, bays: finishPods(pods, addBeacon, colliders, root) };
 }
 
 // ---------------------------------------------------------------- high-tech orbital shipyard
@@ -1034,8 +1244,12 @@ function buildShipyard(M) {
     const a = i / 8 * Math.PI * 2;
     addBeacon(new THREE.Vector3(Math.cos(a) * 392, -120, Math.sin(a) * 392), 0x80d0ff, 30, i / 8, 0.5);
   }
-  root.userData = { ring, beacons };
-  return { root, colliders, bays: finishPods(pods, addBeacon, colliders) };
+  root.userData = { ring, beacons, timed: [] };
+  const adKit = new Kit();
+  addBillboardGantry(adKit, root, addBeacon, [680, 240, 250], 0.2, 220, 105, 'caldera', 0.15);
+  addBillboardGantry(adKit, root, addBeacon, [-260, 260, 310], -0.4, 190, 92, 'refit', 0.6);
+  root.add(adKit.build(M, { uvTile: { dark: 30, metal: 30 } }));
+  return { root, colliders, bays: finishPods(pods, addBeacon, colliders, root) };
 }
 
 // ---------------------------------------------------------------- stargate
@@ -1353,11 +1567,14 @@ function buildHabitat(M, seed) {
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(0, 520, 0), 0xff3020, 60, 0, 1.0);
   addBeacon(new THREE.Vector3(0, -510, 0), 0xff3020, 50, 0.5, 1.0);
-  root.userData = { ring, beacons };
+  root.userData = { ring, beacons, timed: [] };
+  const adKit = new Kit();
+  addBillboardGantry(adKit, root, addBeacon, [0, 420, 230], 0, 180, 88, 'transit', 0.25);
+  root.add(adKit.build(M, { uvTile: { dark: 30, metal: 30 } }));
   const colliders = [];
   for (let y = -450; y <= 450; y += 60) colliders.push({ p: new THREE.Vector3(0, y, 0), r: 60 });
   for (const y of [120, 300]) for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; colliders.push({ p: new THREE.Vector3(Math.cos(a) * 520, y, Math.sin(a) * 520), r: 40 }); }
-  return { root, colliders, bays: finishPods(pods, addBeacon, colliders) };
+  return { root, colliders, bays: finishPods(pods, addBeacon, colliders, root) };
 }
 
 // ---------------------------------------------------------------- Combine tower: a tapering corporate spire on a docking podium
@@ -1411,11 +1628,14 @@ function buildTower(M, seed) {
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(0, topY + 410, 0), 0xffc040, 90, 0, 0.6);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; addBeacon(new THREE.Vector3(Math.cos(a) * 280, 900, Math.sin(a) * 280), 0xffb020, 40, i / 8, 1.0); }
-  root.userData = { beacons };
+  root.userData = { beacons, timed: [] };
+  const adKit = new Kit();
+  addBillboardGantry(adKit, root, addBeacon, [0, 340, 240], 0, 185, 90, 'helion', 0.35);
+  root.add(adKit.build(M, { uvTile: { dark: 30, metal: 30 } }));
   const colliders = [{ p: new THREE.Vector3(0, -60, 0), r: 190 }];
   for (let y = 100; y <= topY + 300; y += 70) colliders.push({ p: new THREE.Vector3(0, y, 0), r: Math.max(60, 130 - (y / 90) * 5) });
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; colliders.push({ p: new THREE.Vector3(Math.cos(a) * 280, 900, Math.sin(a) * 280), r: 24 }); }
-  return { root, colliders, bays: finishPods(pods, addBeacon, colliders) };
+  return { root, colliders, bays: finishPods(pods, addBeacon, colliders, root) };
 }
 
 // ---------------------------------------------------------------- pirate station: hollowed asteroid lashed with scrap hulls
@@ -1463,7 +1683,7 @@ function buildDen(M, seed) {
   root.userData = { beacons };
   const colliders = [{ p: new THREE.Vector3(0, 120, 0), r: 300 }];
   for (let y = 200; y <= 560; y += 60) colliders.push({ p: new THREE.Vector3(0, y, 0), r: 50 });
-  return { root, colliders, bays: finishPods(pods, addBeacon, colliders) };
+  return { root, colliders, bays: finishPods(pods, addBeacon, colliders, root) };
 }
 
 // ---------------------------------------------------------------- asteroids
@@ -1506,7 +1726,7 @@ function makeAsteroidGeometries(count, detail) {
 function buildAsteroidField(center, env, count, spread, seed, tint, SM = null) {
   const r = rng(seed);
   const maps = rockMaps(seed, 512, tint);
-  const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, normalScale: new THREE.Vector2(1.75, 1.75), roughness: 0.94, metalness: 0.12, envMap: env, envMapIntensity: 0.32 });
+  const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, normalScale: new THREE.Vector2(1.75, 1.75), roughness: 0.96, metalness: 0.06, envMap: env, envMapIntensity: 0.16 });
   material.userData.ownMaps = true;
   const { hi, lo } = sharedRockGeos();
   const per = Math.ceil(count / hi.length);
@@ -1675,7 +1895,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
   const stars = makeStars();
   scene.add(stars);
 
-  const sun = new THREE.DirectionalLight(0xfff2e0, 4.2);
+  const sun = new THREE.DirectionalLight(0xeef4fa, 4.2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   const sc = sun.shadow.camera;
@@ -1683,13 +1903,13 @@ export function buildWorld(renderer, scene, skySize = 512) {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.08;
   scene.add(sun, sun.target);
-  const bounce = new THREE.DirectionalLight(0x6f8fbf, 0.06);
+  const bounce = new THREE.DirectionalLight(0x8ea4be, 0.08);
   scene.add(bounce, bounce.target);
-  scene.add(new THREE.AmbientLight(0x2a3040, 0.08));
+  scene.add(new THREE.AmbientLight(0x323a46, 0.09));
 
   const SM = stationMaterials(env);
   const rustMaps = hullMaps({ seed: 31, base: [88, 56, 42], accent: [150, 42, 24], accentChance: 0.09, darkChance: 0.25, wear: 1.0, rust: 0.92, normalStrength: 3.2 });
-  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, roughnessMap: rustMaps.roughnessMap, metalness: 0.62, roughness: 0.78, envMap: env, envMapIntensity: 0.42 }), rustMaps);
+  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, roughnessMap: rustMaps.roughnessMap, metalness: 0.28, roughness: 0.92, envMap: env, envMapIntensity: 0.2 }), rustMaps);
   const keepMats = new Set(Object.values(SM));
 
   const dust = makeDust();
@@ -1733,7 +1953,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
     SKY_U.uNeb3.value.setRGB(...def.sky.c3);
     SKY_U.uNebAmt.value = def.sky.amt;
     envTarget = bakeSky(renderer, cube, envCube, pmrem, envTarget);
-    sun.color.setRGB(...st.color);
+    sun.color.setRGB(...st.color).lerp(new THREE.Color(0xeef4fa), 0.28);
     sun.intensity = st.light * 1.24;
 
     const planetLocs = [], planetMeshes = [], noSpin = new Set();
@@ -1781,6 +2001,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
       const loc = { id: S.id, name: S.name, type: S.kind === 'port' ? PORT_TYPE[S.style] : LOC_TYPE[S.kind], pos: S.pos, arrive: S.kind === 'port' ? 2600 : S.kind === 'shipyard' ? 3000 : 3200, icon: S.kind, dock: S.dock, yard: S.yard || null, paint: !!S.paint, kind: S.kind, style: S.style || S.kind, up: S.up || null, obj: b.root };
       structures.push({ obj: b.root, colliders: b.colliders, loc });
       if (b.root.userData.ring) spinners.push({ o: b.root.userData.ring, s: S.kind === 'shipyard' ? -0.025 : 0.03 });
+      if (b.root.userData.timed?.length) timed.push(...b.root.userData.timed);
       beaconSets.push(b.root.userData.beacons);
       docks[S.id] = { root: b.root, bays: b.bays };
       LOCATIONS.push(loc);

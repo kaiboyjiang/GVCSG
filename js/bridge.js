@@ -27,14 +27,14 @@ const STYLE = {
     accent: col(0.28, 0.82, 0.96), warn: col(1.0, 0.48, 0.14), ok: col(0.32, 0.9, 0.56),
     keys: [col(0.32, 0.82, 0.98), col(0.32, 0.9, 0.56), col(1.0, 0.58, 0.16)], glass: col(0.03, 0.09, 0.11),
     lights: [
-      [[0, -0.22, -0.82], col(0.28, 0.72, 0.98), 1.55],
-      [[-0.86, -0.26, -0.64], col(0.18, 0.52, 0.95), 1.15],
-      [[0.86, -0.26, -0.64], col(0.18, 0.52, 0.95), 1.15],
-      [[0, 0.84, -0.45], col(0.55, 0.72, 0.88), 0.72],
-      [[0, -0.62, -0.42], col(0.14, 0.48, 0.78), 0.65],
-      [[-0.68, 0.42, -0.82], col(0.95, 0.62, 0.24), 0.36],
-      [[0.68, 0.42, -0.82], col(0.24, 0.76, 0.92), 0.42],
-      [[0, 0.38, 0.52], col(0.42, 0.5, 0.6), 0.42]
+      [[0, -0.22, -0.82], col(0.56, 0.7, 0.82), 1.4],
+      [[-0.86, -0.26, -0.64], col(0.46, 0.6, 0.74), 1.05],
+      [[0.86, -0.26, -0.64], col(0.46, 0.6, 0.74), 1.05],
+      [[0, 0.84, -0.45], col(0.7, 0.76, 0.84), 0.75],
+      [[0, -0.62, -0.42], col(0.38, 0.54, 0.68), 0.58],
+      [[-0.68, 0.42, -0.82], col(0.86, 0.66, 0.38), 0.28],
+      [[0.68, 0.42, -0.82], col(0.48, 0.68, 0.78), 0.38],
+      [[0, 0.38, 0.52], col(0.5, 0.56, 0.64), 0.44]
     ]
   },
   command: {
@@ -43,14 +43,14 @@ const STYLE = {
     accent: col(0.38, 0.76, 1.0), warn: col(1.0, 0.32, 0.16), ok: col(0.36, 0.88, 0.58),
     keys: [col(0.38, 0.76, 1.0), col(0.86, 0.9, 0.98), col(1.0, 0.42, 0.2)], glass: col(0.04, 0.1, 0.2),
     lights: [
-      [[0, 1.05, -1.55], col(0.62, 0.72, 0.88), 1.35],
-      [[0, -0.42, -1.08], col(0.26, 0.64, 1.0), 1.45],
-      [[-1.35, -0.25, -0.95], col(0.2, 0.55, 0.92), 0.95],
-      [[1.35, -0.25, -0.95], col(0.2, 0.55, 0.92), 0.95],
-      [[-2.2, 0.2, -1.6], col(0.82, 0.26, 0.16), 0.75],
-      [[2.2, 0.2, -1.6], col(0.82, 0.26, 0.16), 0.75],
-      [[0, 0.98, 1.1], col(0.54, 0.62, 0.76), 0.9],
-      [[0, -1.15, 0.35], col(0.2, 0.44, 0.85), 0.58]
+      [[0, 1.05, -1.55], col(0.72, 0.78, 0.86), 1.3],
+      [[0, -0.42, -1.08], col(0.5, 0.66, 0.8), 1.3],
+      [[-1.35, -0.25, -0.95], col(0.46, 0.6, 0.74), 0.9],
+      [[1.35, -0.25, -0.95], col(0.46, 0.6, 0.74), 0.9],
+      [[-2.2, 0.2, -1.6], col(0.76, 0.34, 0.24), 0.55],
+      [[2.2, 0.2, -1.6], col(0.76, 0.34, 0.24), 0.55],
+      [[0, 0.98, 1.1], col(0.64, 0.7, 0.78), 0.88],
+      [[0, -1.15, 0.35], col(0.42, 0.54, 0.68), 0.52]
     ]
   },
   civil: {
@@ -59,14 +59,14 @@ const STYLE = {
     accent: col(1.0, 0.7, 0.3), warn: col(1.0, 0.34, 0.16), ok: col(0.42, 0.92, 0.52),
     keys: [col(1.0, 0.7, 0.28), col(0.46, 0.92, 0.52), col(0.95, 0.88, 0.74)], glass: col(0.06, 0.08, 0.04),
     lights: [
-      [[0, 0.86, -1.15], col(0.98, 0.74, 0.42), 1.05],
-      [[0, -0.32, -1.0], col(0.44, 0.82, 0.52), 0.95],
-      [[-1.15, -0.22, -0.78], col(0.92, 0.62, 0.28), 0.8],
-      [[1.15, -0.22, -0.78], col(0.92, 0.62, 0.28), 0.8],
-      [[-1.2, 0.9, 0.6], col(1.0, 0.8, 0.52), 0.65],
-      [[1.2, 0.9, 0.6], col(1.0, 0.8, 0.52), 0.65],
-      [[0, -0.75, -0.55], col(0.35, 0.68, 0.46), 0.48],
-      [[0, 0.5, 0.8], col(0.85, 0.66, 0.4), 0.4]
+      [[0, 0.86, -1.15], col(0.78, 0.82, 0.86), 1.0],
+      [[0, -0.32, -1.0], col(0.56, 0.74, 0.68), 0.88],
+      [[-1.15, -0.22, -0.78], col(0.76, 0.72, 0.64), 0.72],
+      [[1.15, -0.22, -0.78], col(0.76, 0.72, 0.64), 0.72],
+      [[-1.2, 0.9, 0.6], col(0.78, 0.82, 0.86), 0.62],
+      [[1.2, 0.9, 0.6], col(0.78, 0.82, 0.86), 0.62],
+      [[0, -0.75, -0.55], col(0.46, 0.64, 0.62), 0.46],
+      [[0, 0.5, 0.8], col(0.68, 0.72, 0.76), 0.4]
     ]
   },
   clan: {
@@ -75,14 +75,14 @@ const STYLE = {
     accent: col(1.0, 0.38, 0.14), warn: col(1.0, 0.18, 0.08), ok: col(0.5, 0.9, 0.34),
     keys: [col(1.0, 0.3, 0.12), col(1.0, 0.64, 0.14), col(0.45, 0.92, 0.34)], glass: col(0.1, 0.03, 0.02),
     lights: [
-      [[0.68, 0.56, -0.95], col(1.0, 0.46, 0.16), 1.35],
-      [[-0.78, -0.3, -0.72], col(0.92, 0.42, 0.14), 0.85],
-      [[0.78, -0.3, -0.72], col(0.85, 0.36, 0.12), 0.75],
-      [[0, -0.32, -0.92], col(0.88, 0.26, 0.12), 0.85],
-      [[-0.86, -0.38, -0.82], col(0.32, 0.65, 1.0), 0.0], // loose-wire spark light (flashes dynamically!)
-      [[0, 0.84, -0.15], col(0.44, 0.26, 0.18), 0.45],
-      [[0, 0.5, 0.6], col(0.68, 0.34, 0.15), 0.42],
-      [[0, -0.85, -0.35], col(0.82, 0.16, 0.08), 0.42]
+      [[0.68, 0.56, -0.95], col(0.88, 0.54, 0.32), 1.2],
+      [[-0.78, -0.3, -0.72], col(0.78, 0.48, 0.28), 0.78],
+      [[0.78, -0.3, -0.72], col(0.72, 0.44, 0.26), 0.7],
+      [[0, -0.32, -0.92], col(0.76, 0.36, 0.24), 0.75],
+      [[-0.86, -0.38, -0.82], col(0.48, 0.72, 0.95), 0.0], // loose-wire spark light (flashes dynamically!)
+      [[0, 0.84, -0.15], col(0.58, 0.64, 0.7), 0.5],
+      [[0, 0.5, 0.6], col(0.56, 0.5, 0.46), 0.42],
+      [[0, -0.85, -0.35], col(0.68, 0.24, 0.18), 0.38]
     ]
   },
   combine: {
@@ -91,14 +91,14 @@ const STYLE = {
     accent: col(1.0, 0.78, 0.26), warn: col(1.0, 0.38, 0.12), ok: col(0.58, 0.92, 0.48),
     keys: [col(1.0, 0.8, 0.26), col(0.82, 0.9, 0.8), col(1.0, 0.42, 0.12)], glass: col(0.06, 0.07, 0.03),
     lights: [
-      [[0, 0.84, -1.12], col(0.72, 0.92, 0.78), 1.3],
-      [[0, -0.34, -0.98], col(0.95, 0.72, 0.24), 0.95],
-      [[-0.95, -0.24, -0.78], col(0.55, 0.72, 0.62), 0.72],
-      [[0.95, -0.24, -0.78], col(0.55, 0.72, 0.62), 0.72],
-      [[0, 0.85, 0.35], col(0.72, 0.88, 0.76), 0.85],
-      [[0, -0.7, -0.4], col(0.85, 0.62, 0.18), 0.45],
-      [[-1.2, 0.35, -0.8], col(0.45, 0.6, 0.52), 0.45],
-      [[1.2, 0.35, -0.8], col(0.45, 0.6, 0.52), 0.45]
+      [[0, 0.84, -1.12], col(0.74, 0.84, 0.84), 1.25],
+      [[0, -0.34, -0.98], col(0.84, 0.74, 0.46), 0.82],
+      [[-0.95, -0.24, -0.78], col(0.58, 0.7, 0.72), 0.7],
+      [[0.95, -0.24, -0.78], col(0.58, 0.7, 0.72), 0.7],
+      [[0, 0.85, 0.35], col(0.72, 0.82, 0.82), 0.82],
+      [[0, -0.7, -0.4], col(0.76, 0.66, 0.38), 0.42],
+      [[-1.2, 0.35, -0.8], col(0.5, 0.62, 0.64), 0.45],
+      [[1.2, 0.35, -0.8], col(0.5, 0.62, 0.64), 0.45]
     ]
   }
 };
@@ -894,7 +894,14 @@ const LAYOUT = { fighter, command, civil, clan, combine };
 
 // ------------------------------------------------------------------ interior shader (8 dynamic lights + optional vertexColors) & holo shader
 function interiorMat([color, metalness, roughness], env, U, vertexColors = false) {
-  const m = new THREE.MeshStandardMaterial({ color, metalness, roughness, envMap: env, envMapIntensity: 0.65, vertexColors });
+  const m = new THREE.MeshStandardMaterial({
+    color,
+    metalness: metalness * 0.72,
+    roughness: Math.min(0.95, roughness + 0.16),
+    envMap: env,
+    envMapIntensity: 0.24,
+    vertexColors,
+  });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uLP = U.pos; sh.uniforms.uLC = U.col;
     sh.fragmentShader = sh.fragmentShader
@@ -905,9 +912,9 @@ function interiorMat([color, metalness, roughness], env, U, vertexColors = false
           vec3 d = uLP[i] - ipos; float r2 = dot(d, d); vec3 l = d * inversesqrt(r2);
           float att = 1.0 / (1.0 + r2 * 2.5);
           il += uLC[i] * att * (max(dot(normal, l), 0.0) * 0.85 + 0.16);
-          isp += uLC[i] * att * pow(max(dot(iv, reflect(-l, normal)), 0.0), 26.0);
+          isp += uLC[i] * att * pow(max(dot(iv, reflect(-l, normal)), 0.0), 14.0);
         }
-        outgoingLight += diffuseColor.rgb * il + isp * (1.0 - roughnessFactor) * 0.95;
+        outgoingLight += diffuseColor.rgb * il + isp * (1.0 - roughnessFactor) * 0.28;
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => (vertexColors ? 'bridgeInteriorVC' : 'bridgeInterior8');
@@ -1134,6 +1141,93 @@ function buildToggleBank(mats, S, spec) {
   }
   root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.renderOrder = 3; } });
   return { root, levers };
+}
+
+// Physical recessed fighter-cockpit incandescent annunciator tiles & hooded dome warning beacons
+function makeAnnunciatorTex(label, tint) {
+  const cv = document.createElement('canvas');
+  cv.width = 160; cv.height = 56;
+  const g = cv.getContext('2d');
+  // dark smoked bakelite tile face with subtle inner bezel shadow
+  g.fillStyle = '#0d0e10';
+  g.fillRect(0, 0, 160, 56);
+  const gr = g.createRadialGradient(80, 28, 6, 80, 28, 86);
+  gr.addColorStop(0, tint);
+  gr.addColorStop(1, '#1a1210');
+  g.fillStyle = gr;
+  g.fillRect(5, 5, 150, 46);
+  g.strokeStyle = 'rgba(0,0,0,0.65)';
+  g.lineWidth = 4;
+  g.strokeRect(5, 5, 150, 46);
+  g.fillStyle = '#f8f4ee';
+  g.font = 'bold 23px "Share Tech Mono", ui-monospace, monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, 80, 30);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildAnnunciatorPod(mats, pos, rotY, side, tilesSpec, beaconColorHex, sc = 1) {
+  const root = new THREE.Group();
+  root.position.set(...pos);
+  root.rotation.set(-0.22, rotY, 0);
+
+  // machined matte aluminum housing & glare lip
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.16 * sc, 0.082 * sc, 0.044 * sc), mats.dark);
+  root.add(body);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(0.166 * sc, 0.008 * sc, 0.062 * sc), mats.frame);
+  hood.position.set(0, 0.043 * sc, 0.01 * sc);
+  root.add(hood);
+  // corner hex mounting screws
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0038 * sc, 0.0038 * sc, 0.006 * sc, 6), mats.trim);
+    bolt.rotation.x = Math.PI / 2;
+    bolt.position.set(sx * 0.072 * sc, sy * 0.033 * sc, 0.023 * sc);
+    root.add(bolt);
+  }
+
+  // hooded incandescent dome beacon (Master Warning / Master Caution) mounted on outer top corner
+  const bx = side * 0.048 * sc;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.016 * sc, 0.019 * sc, 0.016 * sc, 12), mats.trim);
+  collar.position.set(bx, 0.054 * sc, 0.004 * sc);
+  root.add(collar);
+  // metal glare shroud around back half of beacon
+  const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.018 * sc, 0.018 * sc, 0.026 * sc, 12, 1, true, Math.PI * 0.55, Math.PI * 0.9), mats.dark);
+  shroud.position.set(bx, 0.065 * sc, 0.004 * sc);
+  root.add(shroud);
+  const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(beaconColorHex).multiplyScalar(0.14) });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.0135 * sc, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), beaconMat);
+  dome.position.set(bx, 0.061 * sc, 0.004 * sc);
+  root.add(dome);
+  // top cap ring on dome lens
+  const lensCap = new THREE.Mesh(new THREE.TorusGeometry(0.0132 * sc, 0.002 * sc, 6, 12), mats.dark);
+  lensCap.rotation.x = Math.PI / 2;
+  lensCap.position.set(bx, 0.062 * sc, 0.004 * sc);
+  root.add(lensCap);
+
+  // 2x2 grid of recessed backlit aerospace annunciator tiles
+  const tiles = [];
+  const disposeList = [beaconMat];
+  for (let i = 0; i < tilesSpec.length; i++) {
+    const sp = tilesSpec[i];
+    const colIdx = i % 2, rowIdx = Math.floor(i / 2);
+    const tx = (colIdx - 0.5) * 0.068 * sc;
+    const ty = (0.5 - rowIdx) * 0.032 * sc;
+    // recessed bezel frame
+    const bez = new THREE.Mesh(new THREE.BoxGeometry(0.062 * sc, 0.026 * sc, 0.008 * sc), mats.frame);
+    bez.position.set(tx, ty, 0.021 * sc);
+    root.add(bez);
+    const tex = makeAnnunciatorTex(sp.label, sp.tint);
+    const tMat = new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(0.14, 0.14, 0.14) });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.056 * sc, 0.021 * sc), tMat);
+    face.position.set(tx, ty, 0.0256 * sc);
+    root.add(face);
+    tiles.push({ id: sp.id, mat: tMat, onCol: new THREE.Color(sp.onCol), offCol: new THREE.Color(0.13, 0.13, 0.14), glow: 0 });
+    disposeList.push(tex, tMat);
+  }
+  root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.renderOrder = 4; } });
+  return { root, beacon: { mat: beaconMat, onCol: new THREE.Color(beaconColorHex), offCol: new THREE.Color(beaconColorHex).multiplyScalar(0.11), glow: 0 }, tiles, disposeList };
 }
 
 function buildPedals(mats, spec) {
@@ -1804,6 +1898,29 @@ export function buildBridge(hull, env, hullDef = null) {
     return tb;
   });
 
+  // ---- Fighter-Style Tactile Glare-Shield Annunciator Pods & Hooded Incandescent Warning Beacons
+  const annSc = Math.min(1.15, Math.max(0.76, K.holoRadius / 0.13));
+  const annX = K.holoRadius * 2.15;
+  const annY = K.holoPos[1] - K.holoRadius * 0.42;
+  const annZ = K.holoPos[2] + 0.05;
+  const warnPod = buildAnnunciatorPod(mats, [-annX, annY, annZ], 0.24, -1, [
+    { id: 'shld',  label: 'SHLD LOW', tint: '#8e1c14', onCol: 0xff462a },
+    { id: 'dmg',   label: 'HULL DMG', tint: '#9a1410', onCol: 0xff321c },
+    { id: 'cap',   label: 'CAP LOW',  tint: '#8a5410', onCol: 0xffaa28 },
+    { id: 'scram', label: 'SCRAMBLE', tint: '#8e3810', onCol: 0xff6e24 },
+  ], 0xff2c1a, annSc);
+  const statPod = buildAnnunciatorPod(mats, [annX, annY, annZ], -0.24, 1, [
+    { id: 'lock',  label: 'TGT LOCK', tint: '#1e6e40', onCol: 0x62f090 },
+    { id: 'ab',    label: 'A/B ENG',  tint: '#8a5612', onCol: 0xffb43a },
+    { id: 'fa',    label: 'FA OFF',   tint: '#8a5210', onCol: 0xff9e2c },
+    { id: 'dock',  label: 'DOCK RDY', tint: '#1b6472', onCol: 0x66e2f4 },
+  ], 0xffa62a, annSc);
+  g.add(warnPod.root, statPod.root);
+  extraDispose.push(...warnPod.disposeList, ...statPod.disposeList);
+  const annTiles = {};
+  for (const tl of [...warnPod.tiles, ...statPod.tiles]) annTiles[tl.id] = tl;
+  let prevHp = -1, hitFlash = 0;
+
   // ---- Interactive Physical Cockpit Control Switches
   const buttons = [];
   const btnMap = {};
@@ -1938,6 +2055,51 @@ export function buildBridge(hull, env, hullDef = null) {
           lv.ledMat.color.copy(on ? (lv.id === 'ab' || lv.id === 'warp' ? S.warn : S.ok) : col(0.18, 0.2, 0.22));
         }
       }
+      // 3d) Animate tactile fighter-style glare-shield annunciator tiles & hooded warning beacons
+      const shdFrac = p.shield / Math.max(1, p.maxShield);
+      const armFrac = p.armor / Math.max(1, p.maxArmor);
+      const hulFrac = p.hull / Math.max(1, p.maxHull);
+      const capFrac = p.cap / Math.max(1, p.maxCap);
+      const totHp = p.shield + p.armor + p.hull;
+      if (prevHp >= 0 && totHp < prevHp - 0.5) hitFlash = 2.4;
+      prevHp = totHp;
+      if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt);
+
+      const blinkFast = Math.sin(t * 14.0) > 0 ? 1 : 0.12;
+      const blinkMed  = Math.sin(t * 7.5) > 0 ? 1 : 0.14;
+      const blinkSlow = Math.sin(t * 3.8) > 0 ? 1 : 0.18;
+      const shldLow = shdFrac < 0.30;
+      const dmgWarn = hitFlash > 0 || armFrac < 0.65 || hulFrac < 0.85;
+      const capLow  = capFrac < 0.25;
+      const scramOn = !!(G.scrambled || alert > 0.65);
+      const lockAcq = !!(lockEnt && G.lock.progress < 1);
+      const lockOn  = !!(lockEnt && G.lock.progress >= 1);
+      const dockAct = !!(G.state === 'docking' || G.state === 'undocking');
+
+      // smooth incandescent bulb filament inertia
+      const setLamp = (lamp, target) => {
+        lamp.glow += (target - lamp.glow) * (1 - Math.exp(-dt * 15));
+        lamp.mat.color.copy(lamp.offCol).lerp(lamp.onCol, Math.min(1, lamp.glow));
+        if (lamp.glow > 0.5) lamp.mat.color.multiplyScalar(1 + (lamp.glow - 0.5) * 0.7);
+      };
+      setLamp(annTiles.shld,  shldLow ? blinkFast : (shdFrac < 0.55 ? 0.35 : 0));
+      setLamp(annTiles.dmg,   hitFlash > 0 ? blinkFast : (dmgWarn ? blinkMed : 0));
+      setLamp(annTiles.cap,   capLow ? blinkMed : 0);
+      setLamp(annTiles.scram, scramOn ? blinkFast : 0);
+      setLamp(annTiles.lock,  lockOn ? 1.0 : (lockAcq ? blinkMed : 0));
+      setLamp(annTiles.ab,    (G.boosting || G.warp) ? 1.0 : 0);
+      setLamp(annTiles.fa,    !G.flightAssist ? blinkSlow : 0);
+      setLamp(annTiles.dock,  dockAct ? 1.0 : (ctx.canDock ? blinkSlow : 0));
+
+      const masterWarnTarget = (shldLow || hitFlash > 0 || hulFrac < 0.6) ? blinkFast : (dmgWarn || scramOn ? blinkMed * 0.85 : 0);
+      const masterStatTarget = lockAcq ? blinkMed : (lockOn || G.boosting || G.warp || dockAct ? 0.92 : (ctx.canDock ? blinkSlow * 0.65 : 0));
+      setLamp(warnPod.beacon, masterWarnTarget);
+      setLamp(statPod.beacon, masterStatTarget);
+      // subtle real red filament spill onto dash from Master Warning dome beacon
+      if (warnPod.beacon.glow > 0.15) {
+        U.col.value[5].addScaledVector(red, warnPod.beacon.glow * 0.75);
+      }
+
       if (pedals) {
         const Kk = G.input.keys;
         const st = ((Kk.KeyA || Kk.ArrowLeft || Kk.KeyJ) ? 1 : 0) - ((Kk.KeyD || Kk.ArrowRight || Kk.KeyL) ? 1 : 0);

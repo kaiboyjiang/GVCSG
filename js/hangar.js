@@ -6,6 +6,7 @@ import { Kit, G, mat } from './geo.js';
 import { hullMaps, hazardStripeMaps, kaptonFoilMaps, dockDeckMaps } from './textures.js';
 import { animateShip } from './ships.js';
 import { UPSCALE, upscaleSharp } from './shaders.js';
+import { createSignMesh, beaconSprite } from './world.js';
 
 function hazardTexture() {
   const c = document.createElement('canvas');
@@ -122,10 +123,10 @@ export class Hangar {
   buildPreview() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1.25, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xb4bfd0, 0x2a2d32, 1.8));
-    const key = new THREE.DirectionalLight(0xfff4e8, 4.2); key.position.set(6, 9, 7);
-    const rim = new THREE.DirectionalLight(0x86a8e0, 3.0); rim.position.set(-7, 3, -8);
-    const fill = new THREE.DirectionalLight(0xc8d0dc, 1.6); fill.position.set(-4, -3, 6);
+    scene.add(new THREE.HemisphereLight(0xc2ccd8, 0x262a30, 1.75));
+    const key = new THREE.DirectionalLight(0xf0f5fb, 4.2); key.position.set(6, 9, 7);
+    const rim = new THREE.DirectionalLight(0xa8bdd6, 2.8); rim.position.set(-7, 3, -8);
+    const fill = new THREE.DirectionalLight(0xc8d2de, 1.6); fill.position.set(-4, -3, 6);
     scene.add(key, rim, fill);
     const ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.4, 1.8), side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = -2.4;
@@ -202,13 +203,13 @@ export class Hangar {
     const hm = hazardStripeMaps(256, 83);
     const km = kaptonFoilMaps(256, 84);
     const M = {
-      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.62, roughness: 0.56, envMap: env, envMapIntensity: 0.85 }),
-      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.62, roughness: 0.5, envMap: env, envMapIntensity: 1 }),
-      steel: new THREE.MeshStandardMaterial({ color: 0x727880, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.92, roughness: 0.34, envMap: env }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x232529, metalness: 0.82, roughness: 0.48, envMap: env }),
-      hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.6 }),
-      foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
-      gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.95, roughness: 0.32, envMap: env, envMapIntensity: 1.1 }),
+      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.32, roughness: 0.84, envMap: env, envMapIntensity: 0.32 }),
+      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.36, roughness: 0.8, envMap: env, envMapIntensity: 0.34 }),
+      steel: new THREE.MeshStandardMaterial({ color: 0x727880, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.66, roughness: 0.58, envMap: env, envMapIntensity: 0.4 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x232529, metalness: 0.5, roughness: 0.76, envMap: env, envMapIntensity: 0.3 }),
+      hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, metalness: 0.16, roughness: 0.86, envMap: env, envMapIntensity: 0.24 }),
+      foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), metalness: 0.74, roughness: 0.46, envMap: env, envMapIntensity: 0.48 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.7, roughness: 0.54, envMap: env, envMapIntensity: 0.44 }),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.9, 6.2) }),
       strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.2, 3.6) }),
       glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 3) }),
@@ -338,10 +339,40 @@ export class Hangar {
       halo(W * 2 - 16, 7, W - 3, y, 0, -Math.PI / 2);
       halo(W * 2 - 16, 7, -W + 3, y, 0, Math.PI / 2);
     }
+    // animated industrial warning signs, corporate billboards, and sequenced runway running lights
+    this.signMats = [];
+    this.runwayLights = [];
+    const addHangarSign = (kind, sw, sh, x, y, z, ry, ph) => {
+      const m = createSignMesh(kind, sw, sh, ph, false);
+      m.position.set(x, y, z);
+      m.rotation.y = ry;
+      room.add(m);
+      this.signMats.push(m.material);
+    };
+    addHangarSign('maglock', 64, 20, 0, 104, -W + 5, 0, 0.0);
+    addHangarSign('thrusters', 44, 15, -W + 5, 42, -25, Math.PI / 2, 0.25);
+    addHangarSign('thrusters', 44, 15, W - 5, 42, -25, -Math.PI / 2, 0.75);
+    addHangarSign('helion', 92, 46, W - 5, 88, 35, -Math.PI / 2, 0.1);
+    addHangarSign('refit', 92, 46, -W + 5, 88, 35, Math.PI / 2, 0.55);
+    for (let i = 0; i < 8; i++) {
+      const rz = -155 + i * 38;
+      for (const sx of [-1, 1]) {
+        const b = beaconSprite(0xc8e8ff, 8.5);
+        b.position.set(sx * 96, 1.4, rz);
+        room.add(b);
+        this.runwayLights.push({ s: b, phase: i * 0.14, rate: 1.35 });
+      }
+    }
+    for (const [x, z, ph] of [[-110, -110, 0], [110, -110, 0.25], [-110, 110, 0.5], [110, 110, 0.75]]) {
+      const b = beaconSprite(0xff9830, 12);
+      b.position.set(x, H - 14, z);
+      room.add(b);
+      this.runwayLights.push({ s: b, phase: ph, rate: 0.9 });
+    }
     this.scene.add(room);
     // lighting
-    this.scene.add(new THREE.HemisphereLight(0xa6a9ae, 0x1e1f22, 0.8));
-    const key = new THREE.DirectionalLight(0xf4f4f2, 1.6);
+    this.scene.add(new THREE.HemisphereLight(0xb2bcc8, 0x1c2026, 0.85));
+    const key = new THREE.DirectionalLight(0xeef3f8, 1.65);
     key.position.set(40, 160, 60);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -349,13 +380,13 @@ export class Hangar {
     key.shadow.normalBias = 0.05;
     this.scene.add(key, key.target);
     this.key = key;
-    for (const [x, z, c] of [[-120, -120, 0xdce6f4], [120, -120, 0xffd29a], [-120, 120, 0xffd29a], [120, 120, 0xdce6f4]]) {
+    for (const [x, z, c] of [[-120, -120, 0xe4ecf5], [120, -120, 0xd8e0ea], [-120, 120, 0xd8e0ea], [120, 120, 0xe4ecf5]]) {
       const s = new THREE.SpotLight(c, 1.05, 0, 0.58, 0.6, 0);
       s.position.set(x, H - 10, z);
       s.target.position.set(0, 0, 0);
       this.scene.add(s, s.target);
     }
-    const rim = new THREE.DirectionalLight(0xb4bcc8, 0.6);
+    const rim = new THREE.DirectionalLight(0xbac6d4, 0.65);
     rim.position.set(0, 40, -200);
     this.scene.add(rim);
   }
@@ -578,6 +609,12 @@ export class Hangar {
       P.camera.lookAt(0, -0.5, 0);
     }
     this.field.material.opacity = 0.15 + Math.sin(this.time * 2) * 0.03;
+    if (this.signMats) for (const m of this.signMats) m.uniforms.uTime.value = this.time;
+    if (this.runwayLights) {
+      for (const b of this.runwayLights) {
+        b.s.material.opacity = Math.sin((this.time * b.rate + b.phase) * Math.PI * 2) > 0.55 ? 0.95 : 0.08;
+      }
+    }
   }
 
   setQuality(q) {
