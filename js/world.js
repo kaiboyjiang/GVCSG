@@ -752,13 +752,12 @@ function bayPod(k, a, r0, y, W, H, D) {
   }
   const beacons = [], colliders = [], signs = [];
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) beacons.push([at(sx * (W / 2 + t + 6), sy * (H / 2 + t + 6), 9), sy > 0 ? 0xddeeff : 0xff4030, 34, sy > 0 ? 0.0 : 0.5, 1.2]);
-  // sequenced chasing approach runway running lights along bay mouth & interior rails
+  // sequenced chasing approach runway running lights along upper side wall rails & ceiling corners
   for (let ri = 0; ri < 5; ri++) {
     const rz = 6 - ri * ((D - 36) / 4);
     const ph = -ri * 0.16;
     for (const sx of [-1, 1]) {
-      beacons.push([at(sx * (W / 2 - 7), -H / 2 + 8, rz), 0xc8e8ff, 18, ph, 1.5]);
-      beacons.push([at(sx * (W / 2 - 7), H / 2 - 11, rz), 0xffb84c, 16, ph + 0.08, 1.5]);
+      beacons.push([at(sx * (W / 2 - 7), H / 2 - 11, rz), 0xdceeff, 16, ph, 1.4]);
     }
   }
   // flashing industrial warning signs: outer mouth clearance, rear blast door mag-lock, side fueling walls

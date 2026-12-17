@@ -27,39 +27,39 @@ export const HULLS = {
     fit: { g: [null], t: ['pulse'], m: [null], sys: 2 },
   },
   mule: {
-    name: 'Mule', cls: 'Mule Light Freighter', price: 260000, build: buildMule,
-    desc: 'Sixteen-container short-haul freighter with a forward cab. Two defensive turrets and room for a few systems; no missile launchers.',
-    stats: { cargo: 180, bunks: 4, shield: 700, armor: 900, hull: 900, speed: 230, boost: 600, accel: 60, turn: [0.9, 0.7, 1.5], cap: 900, capRegen: 24, shieldRegen: 16, sig: 1.6 },
+    name: 'Mule', cls: 'Mule Industrial Freighter', price: 340000, build: buildMule,
+    desc: 'Heavy-framed cargo & passenger hauler. Huge 260 t hold, 16 bunks, thick armour and defensive turrets — slow and lacks forward guns, built to survive runs and print credits.',
+    stats: { cargo: 260, bunks: 16, shield: 850, armor: 1150, hull: 1100, speed: 215, boost: 540, accel: 58, turn: [0.85, 0.68, 1.45], cap: 1050, capRegen: 26, shieldRegen: 18, sig: 1.55 },
     fit: { w: ['pulse', 'flak'], sys: 4 },
   },
   kestrel: {
-    name: 'Kestrel', cls: 'Kestrel Interceptor', price: 220000, build: buildKestrel,
-    desc: 'Twin-nacelle interceptor built around raw speed and agility. Light on armour, quick to lock and almost impossible to track.',
-    stats: { cargo: 4, bunks: 1, shield: 520, armor: 380, hull: 340, speed: 360, boost: 980, accel: 170, turn: [2.1, 1.65, 3.4], cap: 750, capRegen: 24, shieldRegen: 18, sig: 0.6 },
+    name: 'Kestrel', cls: 'Kestrel Interceptor', price: 180000, build: buildKestrel,
+    desc: 'Twin-nacelle space-superiority interceptor. Highest speed and turn rate in the core fleet, easily out-flanking destroyers and cruisers, but fragile under flak or missile fire.',
+    stats: { cargo: 4, bunks: 1, shield: 480, armor: 340, hull: 300, speed: 380, boost: 1020, accel: 185, turn: [2.15, 1.7, 3.5], cap: 760, capRegen: 25, shieldRegen: 18, sig: 0.5 },
     fit: { g: ['auto', 'auto'], t: ['pulse'], m: ['srm'], sys: 2 },
   },
   corvid: {
-    name: 'Corvid', cls: 'Corvid Stealth Corvette', price: 380000, build: buildCorvid,
-    desc: 'Faceted low-observable corvette. The smallest sensor signature in the catalogue — hostiles struggle to lock it, and it slips through fights at speed.',
-    stats: { cargo: 8, bunks: 2, shield: 650, armor: 520, hull: 420, speed: 320, boost: 870, accel: 140, turn: [1.8, 1.45, 3.0], cap: 900, capRegen: 28, shieldRegen: 20, sig: 0.45 },
+    name: 'Corvid', cls: 'Corvid Stealth Recon Corvette', price: 360000, build: buildCorvid,
+    desc: 'Low-observable recon and ambush corvette with the smallest sensor signature (0.38) and 45 km long-range optics. Hard to lock and quick to disengage, trading raw armour for stealth.',
+    stats: { cargo: 10, bunks: 2, shield: 680, armor: 540, hull: 440, speed: 335, boost: 910, accel: 150, turn: [1.85, 1.5, 3.1], cap: 950, capRegen: 30, shieldRegen: 21, sig: 0.38, lockRange: 45000 },
     fit: { g: ['scatter', null], t: ['pulse'], m: ['srm'], sys: 3 },
   },
   valkyrie: {
     name: 'Valkyrie', cls: 'Caldera Assault Frigate', price: 320000, build: buildFrigate,
-    desc: 'The UNS workhorse. Balanced shields and armour with a ventral spinal gun mount for heavy weapons.',
-    stats: { cargo: 20, bunks: 4, shield: 950, armor: 800, hull: 650, speed: 250, boost: 640, accel: 90, turn: [1.25, 0.95, 2.2], cap: 1000, capRegen: 26, shieldRegen: 22, sig: 1 },
+    desc: 'Balanced frontline multi-role frigate. Even shields and armour, responsive handling, ventral spinal gun mount and twin missile bays — fights cleanly up or down a weight class.',
+    stats: { cargo: 24, bunks: 4, shield: 950, armor: 800, hull: 650, speed: 265, boost: 680, accel: 96, turn: [1.3, 0.98, 2.25], cap: 1050, capRegen: 27, shieldRegen: 22, sig: 0.95 },
     bays: ['srm', 'srm'], fit: { w: ['blaster', 'pulse', 'rail'], sys: 3 },
   },
   mantis: {
-    name: 'Mantis', cls: 'Mantis Heavy Gunship', price: 540000, build: buildMantis,
-    desc: 'Forward-swept twin-boom gunship. Heavy forward firepower on the spine, flak mounts on the booms and thick frontal armour.',
-    stats: { cargo: 25, bunks: 6, shield: 1150, armor: 1150, hull: 850, speed: 215, boost: 560, accel: 72, turn: [1.0, 0.78, 1.8], cap: 1250, capRegen: 30, shieldRegen: 24, sig: 1.2 },
+    name: 'Mantis', cls: 'Mantis Heavy Gunship', price: 560000, build: buildMantis,
+    desc: 'Armoured twin-boom close-assault gunship. Dual heavy guns, flak booms and twin missile bays shred interceptors and frigates up close, at the cost of speed and signature.',
+    stats: { cargo: 30, bunks: 6, shield: 1250, armor: 1350, hull: 1000, speed: 225, boost: 580, accel: 76, turn: [1.05, 0.82, 1.85], cap: 1350, capRegen: 32, shieldRegen: 25, sig: 1.25 },
     fit: { g: ['scatter', 'gauss'], t: ['flak', 'flak'], m: ['srm', 'srm'], sys: 3 },
   },
   warden: {
-    name: 'Warden', cls: 'Warden-class Destroyer', price: 780000, build: buildWarden,
-    desc: 'Helion Yards line destroyer. Two spinal guns, three turrets and twin missile bays on an armoured slab hull, heavy sponson armour and a deep capacitor.',
-    stats: { cargo: 40, bunks: 12, shield: 1800, armor: 1700, hull: 1300, speed: 165, boost: 410, accel: 42, turn: [0.62, 0.5, 1.1], cap: 1800, capRegen: 40, shieldRegen: 32, sig: 1.8 },
+    name: 'Warden', cls: 'Warden-class Line Destroyer', price: 860000, build: buildWarden,
+    desc: 'Helion Yards line destroyer. Two spinal guns, three tracking turrets and twin missile bays on an armoured slab hull with deep capacitor — dominates mid-range engagements but turns slowly.',
+    stats: { cargo: 48, bunks: 14, shield: 1900, armor: 1950, hull: 1450, speed: 175, boost: 430, accel: 45, turn: [0.65, 0.52, 1.15], cap: 1900, capRegen: 42, shieldRegen: 34, sig: 1.8 },
     fit: { g: ['auto', 'rail'], t: ['pulse', 'pulse', 'flak'], m: ['srm', 'srm'], sys: 4 },
   },
   sabre: {
@@ -82,8 +82,8 @@ export const HULLS = {
   },
   bastion: {
     name: 'Bastion', cls: 'Bastion-class Heavy Cruiser', price: 1450000, build: buildBastion,
-    desc: 'Armour-ringed heavy cruiser with twin hangar pods. Two guns, four turrets, two missile bays and plenty of outfit space on a broad armoured deck — a flying fortress that still turns faster than a battlecruiser.',
-    stats: { cargo: 80, bunks: 30, shield: 2700, armor: 2900, hull: 2100, speed: 130, boost: 330, accel: 30, turn: [0.45, 0.37, 0.8], cap: 2600, capRegen: 52, shieldRegen: 44, sig: 2.4 },
+    desc: 'Armour-ringed fleet anchor cruiser. Two spinal guns, four turrets and twin missile bays on a broad armoured deck — absorbs punishing fire, but fast interceptors can orbit under its nose.',
+    stats: { cargo: 90, bunks: 32, shield: 2850, armor: 3100, hull: 2350, speed: 135, boost: 340, accel: 31, turn: [0.46, 0.38, 0.82], cap: 2700, capRegen: 54, shieldRegen: 45, sig: 2.3 },
     fit: { g: ['auto', 'gauss'], t: ['flak', 'flak', 'pulse', 'pulse'], m: ['srm', 'srm'], sys: 5 },
   },
   paladin: {
@@ -105,10 +105,10 @@ export const HULLS = {
     fit: { g: ['plasma', 'plasma', 'rail', 'rail'], t: ['heavypulse', 'heavypulse', 'heavypulse', 'heavypulse', 'beam', 'beam', 'flak', 'flak'], m: ['torp', 'torp', 'srm', 'srm'], sys: 7 },
   },
   raider: {
-    name: 'Raider', cls: 'Corsair Raider', price: 140000, build: (env) => buildRaider(env), pirate: true,
-    desc: 'The Clans\' standard swept-blade fighter. Cheap, fast and fragile, with two wing guns. Sold only at pirate ports.',
-    stats: { cargo: 6, bunks: 1, shield: 380, armor: 300, hull: 300, speed: 385, boost: 1050, accel: 185, turn: [2.3, 1.75, 3.6], cap: 700, capRegen: 22, shieldRegen: 15, sig: 0.6 },
-    fit: { w: ['blaster', 'auto'], sys: 1 },
+    name: 'Raider', cls: 'Corsair Brawler', price: 280000, build: (env) => buildRaider(env), pirate: true,
+    desc: 'Welded-armour Clan brawler with a rough half-finished cockpit. Heavy hull plating and aggressive close-range agility, trading shield capacity for raw durability in knife fights.',
+    stats: { cargo: 18, bunks: 2, shield: 620, armor: 980, hull: 760, speed: 310, boost: 840, accel: 145, turn: [1.7, 1.38, 2.9], cap: 860, capRegen: 25, shieldRegen: 15, sig: 0.72 },
+    fit: { w: ['scatter', 'auto'], sys: 2 },
   },
   cutlass: {
     name: 'Cutlass', cls: 'Cutlass Scrap Gunboat', price: 190000, build: buildCutlass, pirate: true,
@@ -793,12 +793,12 @@ Object.assign(HULLS, {
 
 // hull catalogues by shipyard type
 export const YARDS = {
-  fed: { name: 'Helion Yards hull catalogue', hulls: ['wisp', 'hornet', 'kestrel', 'corvid', 'valkyrie', 'mule', 'mantis', 'warden', 'sabre', 'aurora', 'atlas', 'bastion', 'paladin', 'sovereign', 'leviathan', 'talon', 'courier', 'vanguard', 'monarch', 'tern', 'ox', 'harbinger', 'lancer', 'heron', 'caravel', 'citadel', 'osprey', 'pelican', 'starling', 'tempest', 'kite', 'prospector', 'mercy', 'bulwark', 'ranger', 'comet', 'grapple', 'rampart', 'gladius', 'halberd', 'nomad', 'skiff', 'halo', 'gemini', 'triad', 'pearl', 'hammerhead', 'orchard', 'aegis', 'trident', 'manta', 'zephyr', 'convoy', 'corona', 'pike', 'spindle', 'prism', 'hive', 'empyrean', 'albatross', 'wyvern', 'lantern', 'basilisk', 'mirage', 'phalanx', 'ferry', 'harpoon', 'marlin', 'carrack', 'cyclops', 'condor'] },
-  light: { name: 'Civilian dealership', hulls: ['wisp', 'hornet', 'kestrel', 'corvid', 'valkyrie', 'mule', 'aurora', 'talon', 'courier', 'monarch', 'tern', 'ox', 'lancer', 'heron', 'caravel', 'pelican', 'starling', 'kite', 'prospector', 'mercy', 'comet', 'grapple', 'nomad', 'skiff', 'pearl', 'orchard', 'zephyr', 'convoy', 'pike', 'spindle', 'prism', 'albatross', 'lantern', 'mirage', 'ferry', 'marlin', 'carrack'] },
-  corp: { name: 'Vanta Combine asset catalogue', hulls: ['unit', 'enforcer', 'crate', 'commuter', 'compliance', 'auditor', 'liquidator', 'collector', 'arbiter', 'notary', 'bailiff', 'executor', 'monolith', 'quota', 'ledger', 'binder', 'tribunal', 'warrant', 'assessor', 'hornet', 'mule'] },
-  pirate: { name: 'Clan black-market hulls', hulls: ['raider', 'cutlass', 'reaver', 'marauder', 'ravager', 'jackal', 'hyena', 'buccaneer', 'vulture', 'scorpion', 'brigand', 'wasp', 'warlord', 'mauler', 'junker', 'gorger', 'banshee', 'gantry', 'scythe', 'hermit', 'leech', 'totem', 'kraken', 'barnacle', 'furnace', 'magpie', 'anvil', 'ratchet', 'galleon', 'scarab', 'cricket', 'dragon', 'hellhound', 'wrecker', 'spider', 'shark', 'harpy', 'viper', 'hornet', 'mule'] },
+  fed:    { name: 'Helion Yards hull catalogue',   hulls: ['kestrel', 'valkyrie', 'corvid', 'mule', 'mantis', 'warden', 'bastion'] },
+  light:  { name: 'Civilian dealership',           hulls: ['kestrel', 'valkyrie', 'corvid', 'mule'] },
+  corp:   { name: 'Vanta Combine asset catalogue', hulls: ['kestrel', 'mule', 'mantis', 'warden', 'bastion'] },
+  pirate: { name: 'Clan black-market hulls',       hulls: ['raider', 'kestrel', 'corvid', 'mule', 'mantis'] },
 };
-export const HULL_ORDER = ['wisp', 'skiff', 'tern', 'hornet', 'lancer', 'starling', 'comet', 'kite', 'mirage', 'marlin', 'kestrel', 'talon', 'gladius', 'halo', 'aegis', 'manta', 'pike', 'osprey', 'heron', 'ranger', 'harpoon', 'cyclops', 'corvid', 'valkyrie', 'courier', 'mule', 'caravel', 'nomad', 'pearl', 'orchard', 'zephyr', 'convoy', 'ferry', 'carrack', 'spindle', 'prism', 'albatross', 'pelican', 'prospector', 'grapple', 'mantis', 'vanguard', 'tempest', 'harbinger', 'halberd', 'wyvern', 'phalanx', 'condor', 'trident', 'corona', 'triad', 'hammerhead', 'gemini', 'hive', 'warden', 'sabre', 'aurora', 'mercy', 'lantern', 'monarch', 'atlas', 'ox', 'bastion', 'paladin', 'citadel', 'basilisk', 'bulwark', 'rampart', 'sovereign', 'leviathan', 'empyrean', 'wasp', 'banshee', 'scythe', 'hyena', 'jackal', 'raider', 'cutlass', 'reaver', 'buccaneer', 'leech', 'cricket', 'harpy', 'spider', 'shark', 'ratchet', 'gorger', 'gantry', 'hermit', 'kraken', 'barnacle', 'vulture', 'furnace', 'totem', 'scorpion', 'mauler', 'brigand', 'junker', 'magpie', 'marauder', 'warlord', 'galleon', 'dragon', 'scarab', 'wrecker', 'hellhound', 'viper', 'anvil', 'ravager', 'unit', 'notary', 'warrant', 'assessor', 'auditor', 'collector', 'bailiff', 'enforcer', 'liquidator', 'arbiter', 'executor', 'tribunal', 'monolith', 'quota', 'ledger', 'binder', 'crate', 'commuter', 'compliance'];
+export const HULL_ORDER = ['kestrel', 'corvid', 'raider', 'valkyrie', 'mule', 'mantis', 'warden', 'bastion'];
 
 // mount: gun = forward-fixed with a small gimbal, turret = free-tracking, bay = missile bay (always secondary).
 // group is the default firing role: primary = fires automatically at hostiles, secondary = fires on LMB / U. tech: basic (any station) / high (shipyard stations only)

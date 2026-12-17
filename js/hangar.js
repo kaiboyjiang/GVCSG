@@ -289,7 +289,7 @@ export class Hangar {
         k.add('hazard', G.cyl(1.8, 1.8, 4.5, 8), mat([s * 108, 7.5, z], [0, 0, Math.PI / 2]));
         k.add('amber', G.cyl(1.0, 1.0, 1.2, 8), mat([s * 105.5, 7.5, z], [0, 0, Math.PI / 2]));
       }
-      // articulated robotic repair arms & hydraulic mooring clamps flanking the central berth
+      // articulated robotic repair arms & hydraulic mooring clamps flanking the central berth (with work floodlamps)
       for (const z of [-45, 35]) {
         k.add('dark', G.box(12, 16, 12), mat([s * 132, 8, z]));
         k.add('hazard', G.box(13, 2, 13), mat([s * 132, 1, z]));
@@ -299,18 +299,25 @@ export class Hangar {
         k.add('dark', G.box(5, 4, 5), mat([s * 91, 28, z]));
         k.add('amber', G.box(1.8, 1.8, 1.8), mat([s * 91, 30.6, z]));
         k.add('blue', G.cyl(0.9, 0.9, 3, 8), mat([s * 88, 28, z], [0, 0, Math.PI / 2]));
+        // mounted repair-stand hooded work floodlamp aimed toward the ship berth
+        k.add('dark', G.box(5, 3.2, 7.5), mat([s * 110, 39.5, z], [0, 0, s * 0.35]));
+        k.add('strip', G.box(1.0, 2.0, 6.2), mat([s * 107.4, 38.6, z], [0, 0, s * 0.35]));
       }
-      // corner gusset braces & amber work beacons
+      // detailed ceiling high-bay caged light banks along both sides of the ceiling
+      for (const z of [-100, 0, 100]) {
+        k.add('dark', G.box(22, 5.5, 38), mat([s * 95, H - 7.5, z]));
+        k.add('steel', G.box(24, 1.6, 40), mat([s * 95, H - 5, z]));
+        k.add('strip', G.box(14, 1.0, 32), mat([s * 95, H - 10.4, z]));
+      }
+      // corner gusset braces & amber wall catwalk beacons
       for (const z of [-120, 0, 120]) {
         k.add('dark', G.box(16, 16, 3), mat([s * (W - 10), H - 14, z], [0, 0, s * 0.78]));
         k.add('amber', G.box(1.6, 1.6, 1.6), mat([s * (W - 18), 44, z]));
       }
     }
-    // floor lane markings, hazard safety perimeter & floor lights
+    // painted floor lane markings only (no unmotivated floor lighting)
     for (const s of [1, -1]) {
       k.add('hazard', G.box(2.2, 0.08, W * 1.7), mat([s * 124, 0.04, 0]));
-      k.add('strip', G.box(0.5, 0.08, W * 1.8), mat([s * 60, 0.04, 0]));
-      for (let z = -W + 10; z < W; z += 30) k.add('amber', G.box(2, 0.25, 2), mat([s * 128, 0.12, z]));
     }
     // cargo crates and tool carts
     for (let i = 0; i < 14; i++) {
@@ -354,41 +361,52 @@ export class Hangar {
     addHangarSign('thrusters', 44, 15, W - 5, 42, -25, -Math.PI / 2, 0.75);
     addHangarSign('helion', 92, 46, W - 5, 88, 35, -Math.PI / 2, 0.1);
     addHangarSign('refit', 92, 46, -W + 5, 88, 35, Math.PI / 2, 0.55);
-    for (let i = 0; i < 8; i++) {
-      const rz = -155 + i * 38;
+    // wall-mounted catwalk running beacons & ceiling gantry warning strobes (no stray floor lights)
+    for (let i = 0; i < 6; i++) {
+      const rz = -140 + i * 56;
       for (const sx of [-1, 1]) {
-        const b = beaconSprite(0xc8e8ff, 8.5);
-        b.position.set(sx * 96, 1.4, rz);
+        const b = beaconSprite(0xdce8f4, 7.5);
+        b.position.set(sx * (W - 10), 46, rz);
         room.add(b);
-        this.runwayLights.push({ s: b, phase: i * 0.14, rate: 1.35 });
+        this.runwayLights.push({ s: b, phase: i * 0.16, rate: 1.1 });
       }
     }
     for (const [x, z, ph] of [[-110, -110, 0], [110, -110, 0.25], [-110, 110, 0.5], [110, 110, 0.75]]) {
-      const b = beaconSprite(0xff9830, 12);
+      const b = beaconSprite(0xff9830, 11);
       b.position.set(x, H - 14, z);
       room.add(b);
       this.runwayLights.push({ s: b, phase: ph, rate: 0.9 });
     }
     this.scene.add(room);
-    // lighting
-    this.scene.add(new THREE.HemisphereLight(0xb2bcc8, 0x1c2026, 0.85));
-    const key = new THREE.DirectionalLight(0xeef3f8, 1.65);
-    key.position.set(40, 160, 60);
+    // grounded lighting strictly from ceiling banks, side-wall strips, and repair-stand work lamps
+    this.scene.add(new THREE.HemisphereLight(0x9eaab8, 0x121418, 0.42));
+    const key = new THREE.DirectionalLight(0xeef3f8, 1.85);
+    key.position.set(30, 160, 45);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.05;
     this.scene.add(key, key.target);
     this.key = key;
-    for (const [x, z, c] of [[-120, -120, 0xe4ecf5], [120, -120, 0xd8e0ea], [-120, 120, 0xd8e0ea], [120, 120, 0xe4ecf5]]) {
-      const s = new THREE.SpotLight(c, 1.05, 0, 0.58, 0.6, 0);
+    // ceiling high-bay spotlights inside the physical overhead light banks
+    for (const [x, z, c] of [[-95, -100, 0xe8eff8], [95, -100, 0xdce4ee], [-95, 100, 0xdce4ee], [95, 100, 0xe8eff8]]) {
+      const s = new THREE.SpotLight(c, 1.35, 0, 0.62, 0.65, 0);
       s.position.set(x, H - 10, z);
-      s.target.position.set(0, 0, 0);
+      s.target.position.set(x * 0.2, 0, z * 0.2);
       this.scene.add(s, s.target);
     }
-    const rim = new THREE.DirectionalLight(0xbac6d4, 0.65);
-    rim.position.set(0, 40, -200);
-    this.scene.add(rim);
+    // side-wall strip fill lights mounted at the wall fixtures
+    for (const sx of [-1, 1]) {
+      for (const z of [-75, 75]) {
+        const wl = new THREE.PointLight(0xdce6f0, 1.25, 290, 1.4);
+        wl.position.set(sx * (W - 14), 62, z);
+        this.scene.add(wl);
+      }
+      // repair-stand work lamp pools aimed onto the ship berth
+      const rl = new THREE.PointLight(0xe8eef6, 1.05, 165, 1.6);
+      rl.position.set(sx * 102, 37, -45);
+      this.scene.add(rl);
+    }
   }
 
   // the bay draws its own copies of a ship's materials, lit by the bay's environment, so nothing shared with

@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // animated HOTAS flight controls, and clickable physical cockpit switches.
 
 const KIND = {
-  hornet: 'fighter', wisp: 'fighter', kestrel: 'fighter', corvid: 'fighter', valkyrie: 'fighter', mantis: 'fighter', talon: 'fighter', tern: 'civil', ox: 'civil', harbinger: 'command', buccaneer: 'clan', liquidator: 'combine', jackal: 'clan',
+  hornet: 'fighter', wisp: 'fighter', kestrel: 'fighter', corvid: 'fighter', valkyrie: 'fighter', mantis: 'combine', talon: 'fighter', tern: 'civil', ox: 'civil', harbinger: 'command', buccaneer: 'clan', liquidator: 'combine', jackal: 'clan',
   lancer: 'fighter', hyena: 'clan', heron: 'civil', caravel: 'civil', citadel: 'command', vulture: 'clan', collector: 'combine', osprey: 'fighter', pelican: 'civil', starling: 'civil', tempest: 'command', scorpion: 'clan', brigand: 'clan', arbiter: 'combine', kite: 'fighter', wasp: 'clan', prospector: 'civil', mercy: 'civil', warlord: 'clan', bulwark: 'command', notary: 'combine', rampart: 'command', grapple: 'civil', comet: 'fighter', ranger: 'fighter', mauler: 'clan', junker: 'clan', bailiff: 'combine', pike: 'fighter', spindle: 'civil', prism: 'civil', hive: 'command', empyrean: 'command', barnacle: 'clan', furnace: 'clan', binder: 'combine', albatross: 'civil', wyvern: 'command', lantern: 'civil', basilisk: 'command', magpie: 'clan', anvil: 'clan', tribunal: 'combine', mirage: 'fighter', phalanx: 'command', ferry: 'civil', harpoon: 'fighter', ratchet: 'clan', galleon: 'clan', warrant: 'combine', marlin: 'fighter', carrack: 'civil', cyclops: 'command', condor: 'command', scarab: 'clan', cricket: 'clan', dragon: 'clan', hellhound: 'clan', wrecker: 'clan', spider: 'clan', shark: 'clan', harpy: 'clan', viper: 'clan', assessor: 'combine', manta: 'fighter', zephyr: 'civil', convoy: 'civil', corona: 'command', totem: 'clan', kraken: 'clan', ledger: 'combine', hammerhead: 'command', orchard: 'civil', aegis: 'fighter', trident: 'command', hermit: 'clan', leech: 'clan', quota: 'combine', halo: 'fighter', gemini: 'command', triad: 'command', pearl: 'civil', gantry: 'clan', scythe: 'clan', monolith: 'combine', gladius: 'fighter', halberd: 'command', nomad: 'civil', skiff: 'civil', gorger: 'clan', banshee: 'clan', executor: 'combine', auditor: 'combine',
   mule: 'civil', atlas: 'civil', aurora: 'civil', courier: 'civil', monarch: 'civil', vanguard: 'command',
   warden: 'command', sabre: 'command', bastion: 'command', paladin: 'command', sovereign: 'command', leviathan: 'command',
@@ -19,6 +19,7 @@ export const bridgeKind = (hull) => KIND[hull] || 'fighter';
 
 const ONE = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
 const col = (r, g, b) => new THREE.Color(r, g, b);
+const STRIP_W = col(0.84, 0.88, 0.92);
 
 const STYLE = {
   fighter: {
@@ -26,15 +27,16 @@ const STYLE = {
     ink: [164, 218, 236], dim: [86, 122, 138], bg: '#05090c',
     accent: col(0.28, 0.82, 0.96), warn: col(1.0, 0.48, 0.14), ok: col(0.32, 0.9, 0.56),
     keys: [col(0.32, 0.82, 0.98), col(0.32, 0.9, 0.56), col(1.0, 0.58, 0.16)], glass: col(0.03, 0.09, 0.11),
+    // spartan white edge strip lighting along canopy header, side rails, and glare-shield edge
     lights: [
-      [[0, -0.22, -0.82], col(0.56, 0.7, 0.82), 1.4],
-      [[-0.86, -0.26, -0.64], col(0.46, 0.6, 0.74), 1.05],
-      [[0.86, -0.26, -0.64], col(0.46, 0.6, 0.74), 1.05],
-      [[0, 0.84, -0.45], col(0.7, 0.76, 0.84), 0.75],
-      [[0, -0.62, -0.42], col(0.38, 0.54, 0.68), 0.58],
-      [[-0.68, 0.42, -0.82], col(0.86, 0.66, 0.38), 0.28],
-      [[0.68, 0.42, -0.82], col(0.48, 0.68, 0.78), 0.38],
-      [[0, 0.38, 0.52], col(0.5, 0.56, 0.64), 0.44]
+      [[0, 0.72, -0.62], col(0.84, 0.88, 0.92), 1.05],
+      [[-0.84, -0.26, -0.62], col(0.82, 0.86, 0.9), 0.9],
+      [[0.84, -0.26, -0.62], col(0.82, 0.86, 0.9), 0.9],
+      [[0, -0.26, -0.82], col(0.8, 0.85, 0.9), 0.85],
+      [[-0.82, -0.28, -0.15], col(0.76, 0.8, 0.85), 0.45],
+      [[0.82, -0.28, -0.15], col(0.76, 0.8, 0.85), 0.45],
+      [[0, 0.74, -0.12], col(0.78, 0.82, 0.86), 0.4],
+      [[0, 0.42, 0.48], col(0.68, 0.72, 0.76), 0.25]
     ]
   },
   command: {
@@ -43,14 +45,14 @@ const STYLE = {
     accent: col(0.38, 0.76, 1.0), warn: col(1.0, 0.32, 0.16), ok: col(0.36, 0.88, 0.58),
     keys: [col(0.38, 0.76, 1.0), col(0.86, 0.9, 0.98), col(1.0, 0.42, 0.2)], glass: col(0.04, 0.1, 0.2),
     lights: [
-      [[0, 1.05, -1.55], col(0.72, 0.78, 0.86), 1.3],
-      [[0, -0.42, -1.08], col(0.5, 0.66, 0.8), 1.3],
-      [[-1.35, -0.25, -0.95], col(0.46, 0.6, 0.74), 0.9],
-      [[1.35, -0.25, -0.95], col(0.46, 0.6, 0.74), 0.9],
-      [[-2.2, 0.2, -1.6], col(0.76, 0.34, 0.24), 0.55],
-      [[2.2, 0.2, -1.6], col(0.76, 0.34, 0.24), 0.55],
-      [[0, 0.98, 1.1], col(0.64, 0.7, 0.78), 0.88],
-      [[0, -1.15, 0.35], col(0.42, 0.54, 0.68), 0.52]
+      [[0, 1.18, -1.65], col(0.84, 0.88, 0.92), 1.2],
+      [[0, -0.58, -1.18], col(0.8, 0.84, 0.88), 0.95],
+      [[-1.6, 0.72, -1.15], col(0.8, 0.84, 0.88), 0.85],
+      [[1.6, 0.72, -1.15], col(0.8, 0.84, 0.88), 0.85],
+      [[-2.6, 0.72, 0.4], col(0.76, 0.8, 0.84), 0.55],
+      [[2.6, 0.72, 0.4], col(0.76, 0.8, 0.84), 0.55],
+      [[0, 1.18, 1.1], col(0.78, 0.82, 0.86), 0.75],
+      [[0, -0.62, -2.2], col(0.76, 0.8, 0.84), 0.45]
     ]
   },
   civil: {
@@ -59,14 +61,14 @@ const STYLE = {
     accent: col(1.0, 0.7, 0.3), warn: col(1.0, 0.34, 0.16), ok: col(0.42, 0.92, 0.52),
     keys: [col(1.0, 0.7, 0.28), col(0.46, 0.92, 0.52), col(0.95, 0.88, 0.74)], glass: col(0.06, 0.08, 0.04),
     lights: [
-      [[0, 0.86, -1.15], col(0.78, 0.82, 0.86), 1.0],
-      [[0, -0.32, -1.0], col(0.56, 0.74, 0.68), 0.88],
-      [[-1.15, -0.22, -0.78], col(0.76, 0.72, 0.64), 0.72],
-      [[1.15, -0.22, -0.78], col(0.76, 0.72, 0.64), 0.72],
-      [[-1.2, 0.9, 0.6], col(0.78, 0.82, 0.86), 0.62],
-      [[1.2, 0.9, 0.6], col(0.78, 0.82, 0.86), 0.62],
-      [[0, -0.75, -0.55], col(0.46, 0.64, 0.62), 0.46],
-      [[0, 0.5, 0.8], col(0.68, 0.72, 0.76), 0.4]
+      [[0, 0.88, -1.1], col(0.86, 0.88, 0.9), 1.05],
+      [[0, -0.32, -1.0], col(0.82, 0.84, 0.86), 0.8],
+      [[-1.15, 0.45, -0.78], col(0.82, 0.84, 0.86), 0.75],
+      [[1.15, 0.45, -0.78], col(0.82, 0.84, 0.86), 0.75],
+      [[-1.0, 0.95, 0.55], col(0.82, 0.84, 0.86), 0.55],
+      [[1.0, 0.95, 0.55], col(0.82, 0.84, 0.86), 0.55],
+      [[0, -0.35, -0.55], col(0.76, 0.78, 0.8), 0.35],
+      [[0, 0.75, 0.75], col(0.76, 0.78, 0.8), 0.3]
     ]
   },
   clan: {
@@ -75,14 +77,14 @@ const STYLE = {
     accent: col(1.0, 0.38, 0.14), warn: col(1.0, 0.18, 0.08), ok: col(0.5, 0.9, 0.34),
     keys: [col(1.0, 0.3, 0.12), col(1.0, 0.64, 0.14), col(0.45, 0.92, 0.34)], glass: col(0.1, 0.03, 0.02),
     lights: [
-      [[0.68, 0.56, -0.95], col(0.88, 0.54, 0.32), 1.2],
-      [[-0.78, -0.3, -0.72], col(0.78, 0.48, 0.28), 0.78],
-      [[0.78, -0.3, -0.72], col(0.72, 0.44, 0.26), 0.7],
-      [[0, -0.32, -0.92], col(0.76, 0.36, 0.24), 0.75],
+      [[0.62, 0.58, -0.92], col(0.86, 0.8, 0.72), 1.1],
+      [[-0.78, -0.26, -0.72], col(0.78, 0.74, 0.7), 0.7],
+      [[0.78, -0.26, -0.72], col(0.78, 0.74, 0.7), 0.65],
+      [[0, -0.3, -0.92], col(0.76, 0.72, 0.68), 0.65],
       [[-0.86, -0.38, -0.82], col(0.48, 0.72, 0.95), 0.0], // loose-wire spark light (flashes dynamically!)
-      [[0, 0.84, -0.15], col(0.58, 0.64, 0.7), 0.5],
-      [[0, 0.5, 0.6], col(0.56, 0.5, 0.46), 0.42],
-      [[0, -0.85, -0.35], col(0.68, 0.24, 0.18), 0.38]
+      [[0, 0.82, -0.18], col(0.76, 0.78, 0.82), 0.45],
+      [[0, 0.55, 0.55], col(0.68, 0.68, 0.7), 0.35],
+      [[0, -0.5, -0.35], col(0.6, 0.56, 0.52), 0.25]
     ]
   },
   combine: {
@@ -91,14 +93,14 @@ const STYLE = {
     accent: col(1.0, 0.78, 0.26), warn: col(1.0, 0.38, 0.12), ok: col(0.58, 0.92, 0.48),
     keys: [col(1.0, 0.8, 0.26), col(0.82, 0.9, 0.8), col(1.0, 0.42, 0.12)], glass: col(0.06, 0.07, 0.03),
     lights: [
-      [[0, 0.84, -1.12], col(0.74, 0.84, 0.84), 1.25],
-      [[0, -0.34, -0.98], col(0.84, 0.74, 0.46), 0.82],
-      [[-0.95, -0.24, -0.78], col(0.58, 0.7, 0.72), 0.7],
-      [[0.95, -0.24, -0.78], col(0.58, 0.7, 0.72), 0.7],
-      [[0, 0.85, 0.35], col(0.72, 0.82, 0.82), 0.82],
-      [[0, -0.7, -0.4], col(0.76, 0.66, 0.38), 0.42],
-      [[-1.2, 0.35, -0.8], col(0.5, 0.62, 0.64), 0.45],
-      [[1.2, 0.35, -0.8], col(0.5, 0.62, 0.64), 0.45]
+      [[0, 0.82, -1.08], col(0.84, 0.88, 0.9), 1.15],
+      [[0, -0.32, -0.96], col(0.8, 0.84, 0.86), 0.8],
+      [[-0.95, 0.32, -0.78], col(0.8, 0.84, 0.86), 0.7],
+      [[0.95, 0.32, -0.78], col(0.8, 0.84, 0.86), 0.7],
+      [[0, 0.84, 0.35], col(0.78, 0.82, 0.84), 0.65],
+      [[0, -0.35, -0.4], col(0.74, 0.78, 0.8), 0.35],
+      [[-1.15, 0.35, -0.8], col(0.74, 0.78, 0.8), 0.4],
+      [[1.15, 0.35, -0.8], col(0.74, 0.78, 0.8), 0.4]
     ]
   }
 };
@@ -478,7 +480,7 @@ function fighter(K, _lux, cramp = 0.65) {
   ];
   K.tube('frame', arch, 0.036, 48);
   K.tube('trim', arch.map(([x, y, z]) => [x * 0.97, y - 0.012, z + 0.03]), 0.014, 48);
-  K.tube('lit', arch.slice(1, -1).map(([x, y, z]) => [x * 0.955, y - 0.02, z + 0.038]), 0.004, 36, S.accent.clone().multiplyScalar(0.55));
+  K.tube('lit', arch.slice(1, -1).map(([x, y, z]) => [x * 0.955, y - 0.02, z + 0.038]), 0.0045, 36, STRIP_W);
   // Twin prominent riveted forward window columns framing the combat viewport
   for (const s of [-1, 1]) {
     K.bar('frame', [s * 0.84 * w, -0.3, zf - 0.02], [s * 0.62 * w, 0.46 * h, zf + 0.06], 0.056, 0.054);
@@ -488,7 +490,7 @@ function fighter(K, _lux, cramp = 0.65) {
     // side sill rails & cables wrapping tight around the pilot's shoulders
     K.tube('frame', [[s * 0.96 * w, -0.32, zf], [s * 0.92 * w, -0.26, -0.38], [s * 0.86 * w, -0.22, 0.28]], 0.038, 14);
     K.cable([[s * 0.92 * w, -0.26, zf + 0.04], [s * 0.88 * w, -0.2, -0.38], [s * 0.82 * w, -0.18, 0.2]], 0.011, 3);
-    K.tube('lit', [[s * 0.9 * w, -0.34, zf + 0.04], [s * 0.86 * w, -0.3, -0.4], [s * 0.8 * w, -0.26, 0.14]], 0.005, 12);
+    K.tube('lit', [[s * 0.9 * w, -0.34, zf + 0.04], [s * 0.86 * w, -0.3, -0.4], [s * 0.8 * w, -0.26, 0.14]], 0.005, 12, STRIP_W);
   }
   // overhead canopy brow breaker bar & emergency jettison yank handle
   const brow = K.cons(0.66 * w, 0.1, 0.08, [0, 0.52 * h, zf + 0.11], [0.68, 0, 0]);
@@ -500,7 +502,7 @@ function fighter(K, _lux, cramp = 0.65) {
   const cz = -0.9 + cramp * 0.06;
   K.box('panel', 0.78 * w, 0.034, 0.28, [0, -0.26, cz - 0.06], [-0.05, 0, 0]);
   K.box('trim', 0.8 * w, 0.018, 0.024, [0, -0.272, cz + 0.075]);
-  K.bar('lit', [-0.36 * w, -0.282, cz + 0.072], [0.36 * w, -0.282, cz + 0.072], 0.005, 0.005);
+  K.bar('lit', [-0.36 * w, -0.282, cz + 0.072], [0.36 * w, -0.282, cz + 0.072], 0.0045, 0.0045, STRIP_W);
   K.rivets([-0.34 * w, -0.262, cz + 0.082], [0.34 * w, -0.262, cz + 0.082], 8, 0.006, STD_BOLTS, 11);
   K.holoDish([0, -0.262, cz + 0.01], 0.092);
 
@@ -548,7 +550,6 @@ function fighter(K, _lux, cramp = 0.65) {
   K.deck(-tubW, tubW, -1.08, 0.68, -0.96, 0.32);
   for (const s of [-1, 1]) {
     K.wallX(s, tubW + 0.04, -1.08, 0.68, -0.96, -0.26, 0.34);
-    K.box('lit', 0.012, 0.008, 1.64, [s * (tubW - 0.08), -0.94, -0.2], [0, 0, 0], null, S.accent.clone().multiplyScalar(0.65));
     const sc = K.cons(0.32, 0.62, 0.08, [s * (tubW - 0.26), -0.58, -0.1], [-Math.PI / 2, 0, 0]);
     K.mfd(sc, 0, 0.12, 0.22, 0.16, s < 0 ? 7 : 5, 2, false);
     K.breakerBank(sc, -0.09, -0.18, 4, 3, 0.058, 0.065, s < 0 ? 31 : 37);
@@ -573,8 +574,8 @@ function command(K, lux, cramp = 0.0) {
   K.bar('frame', [-3.4, 1.14, -2.65], [3.4, 1.14, -2.65], 0.22, 0.24);
   K.bar('trim', [-3.3, 1.05, -2.54], [3.3, 1.05, -2.54], 0.05, 0.05);
   K.bar('frame', [-3.4, -0.78, -2.35], [3.4, -0.78, -2.35], 0.2, 0.24);
-  K.bar('lit', [-3.2, 1.0, -2.57], [3.2, 1.0, -2.57], 0.018, 0.018);
-  K.bar('lit', [-3.2, -0.66, -2.3], [3.2, -0.66, -2.3], 0.012, 0.012, S.warn.clone().multiplyScalar(0.65));
+  K.bar('lit', [-3.2, 1.0, -2.57], [3.2, 1.0, -2.57], 0.016, 0.016, STRIP_W);
+  K.bar('lit', [-3.2, -0.66, -2.3], [3.2, -0.66, -2.3], 0.011, 0.011, STRIP_W);
 
   // overhead tactical annunciator bar + emergency override yank handle
   const ov = K.cons(2.1, 0.15, 0.14, [0, 1.02, -1.75], [0.58, 0, 0]);
@@ -584,8 +585,8 @@ function command(K, lux, cramp = 0.0) {
   K.box('panel', 6.0, 0.08, 2.7, [0, 1.32, 1.35]);
   for (const z of [-2.3, -1.7, -0.95, 0.6, 1.8]) K.box('frame', 6.4, 0.12, 0.1, [0, 1.26, z]);
   for (const x of [-1.45, 0, 1.45]) {
-    K.box('lit', 0.055, 0.016, 2.5, [x, 1.28, -1.5], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
-    K.box('lit', 0.055, 0.016, 2.5, [x, 1.28, 1.35], [0, 0, 0], null, x ? S.accent.clone().multiplyScalar(0.85) : col(0.95, 0.97, 1));
+    K.box('lit', 0.045, 0.014, 2.5, [x, 1.28, -1.5], [0, 0, 0], null, STRIP_W);
+    K.box('lit', 0.045, 0.014, 2.5, [x, 1.28, 1.35], [0, 0, 0], null, STRIP_W);
   }
 
   // WRAP-AROUND CAPTAIN'S COCKPIT HELM (raised to seated eye/chest height & tilted directly toward captain)
@@ -626,13 +627,13 @@ function command(K, lux, cramp = 0.0) {
     const f = K.cons(0.84, 0.44, 0.5, [Math.sin(a) * R, -1.04, -Math.cos(a) * R], [-0.72, -a, 0]);
     K.mfd(f, -0.1, 0.03, 0.42, 0.26, arcIdx[i + 2], 3, true);
     K.keys(f, 0.18, -0.12, 3, 5, 0.042, 0.05, 0.022);
-    K.box('lit', 0.78, 0.012, 0.012, [0, 0.21, 0.012], [0, 0, 0], f);
+    K.box('lit', 0.78, 0.01, 0.01, [0, 0.21, 0.012], [0, 0, 0], f, STRIP_W);
     K.box('panel', 0.64, 0.62, 0.38, [Math.sin(a) * R * 1.04, -1.46, -Math.cos(a) * R * 1.04], [0, -a, 0]);
   }
   for (const s of [-1, 1]) {
     for (const z of [-1.0, -1.8, -2.35]) K.bar('frame', [s * 2.85, -1.6, z], [s * 2.75, 1.32, z], 0.15, 0.15);
     K.wallX(s, 2.92, -2.65, 2.7, -1.75, 1.34, 0.9);
-    K.bar('lit', [s * 2.84, 0.75, -0.3], [s * 2.84, 0.75, 2.6], 0.015, 0.015);
+    K.bar('lit', [s * 2.84, 0.75, -0.3], [s * 2.84, 0.75, 2.6], 0.014, 0.014, STRIP_W);
     K.mfd(mat([s * 2.83, 0.1, 1.35], [0, -s * Math.PI / 2, 0]), 0, 0, 0.8, 0.5, s < 0 ? 6 : 3, 4, true);
   }
   K.deck(-2.9, 2.9, -2.45, 2.7, -1.75, 0.6);
@@ -640,9 +641,8 @@ function command(K, lux, cramp = 0.0) {
   K.wallZ(2.7, -2.9, 2.9, -1.75, 1.34, 0.9);
   K.door(2.7, 0, -1.75, 1.1, 2.1);
   K.cyl('panel', 1.0, 1.05, 0.18, [0, -1.66, 0.2], [0, 0, 0], null, null, 32);
-  K.torus('lit', 1.02, 0.014, [0, -1.57, 0.2], [Math.PI / 2, 0, 0], null, S.accent.clone().multiplyScalar(0.75));
   K.seat(0, 0.45, -1.57, -0.78, 0.7);
-  if (lux) K.box('lit', 6.4, 0.012, 0.012, [0, -0.72, -2.32], [0, 0, 0], null, col(0.92, 0.96, 1));
+  if (lux) K.box('lit', 6.4, 0.012, 0.012, [0, -0.72, -2.32], [0, 0, 0], null, STRIP_W);
 }
 
 function civil(K, _lux, cramp = 0.45) {
@@ -718,7 +718,7 @@ function civil(K, _lux, cramp = 0.45) {
   }
   K.box('panel', cw * 2, 0.06, 3.6, [0, 1.15 * h, 0.18]);
   for (const z of [0.0, 1.0]) K.box('frame', cw * 1.95, 0.1, 0.1, [0, 1.1 * h, z]);
-  for (const x of [-0.9 * w, 0.9 * w]) K.box('lit', 0.55, 0.012, 0.24, [x, 1.12 * h, 0.6], [0, 0, 0], null, col(1.0, 0.85, 0.6));
+  for (const x of [-0.9 * w, 0.9 * w]) K.box('lit', 0.55, 0.012, 0.24, [x, 1.12 * h, 0.6], [0, 0, 0], null, STRIP_W);
   K.seat(0, 0.4, -1.28, -0.74, 0.6);
 }
 
@@ -836,7 +836,7 @@ function combine(K, _lux, cramp = 0.55) {
   K.box('frame', 2.35 * w, 0.18, 0.24, [0, -0.4, zf + 0.04]);
   for (let i = -9; i <= 9; i++) K.box('lit', 0.045, 0.12, 0.005, [i * 0.115 * w, -0.4, zf + 0.165], [0, 0, 0.6], null, col(0.38, 0.28, 0.05));
   // caged fluorescent tube overhead + emergency manual-override yank handle
-  K.cyl('lit', 0.014, 0.014, 1.35 * w, [0, 0.64 * h, zf + 0.14], [0, 0, Math.PI / 2], null, col(0.58, 0.66, 0.58), 8);
+  K.cyl('lit', 0.014, 0.014, 1.35 * w, [0, 0.64 * h, zf + 0.14], [0, 0, Math.PI / 2], null, STRIP_W, 8);
   for (let i = -3; i <= 3; i++) K.torus('trim', 0.026, 0.0045, [i * 0.2 * w, 0.64 * h, zf + 0.14], [0, Math.PI / 2, 0], null, null, 12);
   K.yankHandle([0, 0.58 * h, zf + 0.22], [0.35, 0, 0], 0.82);
 
