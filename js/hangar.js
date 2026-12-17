@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Kit, G, mat } from './geo.js';
-import { hullMaps } from './textures.js';
+import { hullMaps, hazardStripeMaps, kaptonFoilMaps } from './textures.js';
 import { animateShip } from './ships.js';
 import { UPSCALE, upscaleSharp } from './shaders.js';
 
@@ -11,9 +11,12 @@ function hazardTexture() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 32;
   const g = c.getContext('2d');
-  g.fillStyle = '#1b1c1e'; g.fillRect(0, 0, 256, 32);
-  g.fillStyle = '#8d9096';
+  g.fillStyle = '#1b1d20'; g.fillRect(0, 0, 256, 32);
+  g.fillStyle = '#c88c1e';
   for (let x = -32; x < 288; x += 32) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 16, 32); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); }
+  // scuff marks
+  g.fillStyle = 'rgba(20,20,22,0.35)';
+  for (let i = 0; i < 18; i++) g.fillRect((i * 47) % 248, (i * 13) % 26, 8, 3);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -194,17 +197,21 @@ export class Hangar {
 
   buildRoom() {
     const env = this.env;
-    const fm = hullMaps({ seed: 81, base: [72, 75, 80], accent: [96, 98, 102], accentChance: 0.12, darkChance: 0.22, hazardChance: 0, wear: 0.7, size: 1024, labels: ['BAY 07', 'NO STEP', 'CLEAR ZONE'] });
-    const wm = hullMaps({ seed: 82, base: [96, 99, 104], accent: [118, 120, 124], accentChance: 0.1, darkChance: 0.2, hazardChance: 0, wear: 0.5, size: 1024, labels: ['HELION', 'VENT', 'P-07'] });
+    const fm = hullMaps({ seed: 81, base: [68, 72, 78], accent: [92, 95, 100], accentChance: 0.12, darkChance: 0.24, hazardChance: 0.03, wear: 0.8, normalStrength: 3.0, size: 1024, labels: ['BAY 07', 'NO STEP', 'CLEAR ZONE'] });
+    const wm = hullMaps({ seed: 82, base: [92, 96, 102], accent: [118, 120, 124], accentChance: 0.1, darkChance: 0.22, hazardChance: 0.02, wear: 0.65, normalStrength: 3.0, size: 1024, labels: ['HELION', 'VENT', 'P-07'] });
+    const hm = hazardStripeMaps(256, 83);
+    const km = kaptonFoilMaps(256, 84);
     const M = {
-      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.7, roughness: 0.5, envMap: env, envMapIntensity: 0.8 }),
-      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.6, roughness: 0.5, envMap: env, envMapIntensity: 1 }),
-      steel: new THREE.MeshStandardMaterial({ color: 0x6a6c70, metalness: 0.95, roughness: 0.3, envMap: env }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x232427, metalness: 0.8, roughness: 0.45, envMap: env }),
-      light: new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 6.2, 6.6) }),
-      strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.4, 3.8) }),
+      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.72, roughness: 0.52, envMap: env, envMapIntensity: 0.82 }),
+      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.62, roughness: 0.5, envMap: env, envMapIntensity: 1 }),
+      steel: new THREE.MeshStandardMaterial({ color: 0x727880, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.92, roughness: 0.34, envMap: env }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x232529, metalness: 0.82, roughness: 0.48, envMap: env }),
+      hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.6 }),
+      foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
+      light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.9, 6.2) }),
+      strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.2, 3.6) }),
       glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 3) }),
-      amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.2, 0.4) }),
+      amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 2.6, 0.5) }),
     };
     this.M = M;
     const room = new THREE.Group();
@@ -253,23 +260,45 @@ export class Hangar {
       for (let z = -W + 20; z <= W - 20; z += 20) k.add('dark', G.box(0.4, 3, 0.4), mat([s * (W - 19), 41.5, z]));
     }
     k.add('steel', G.box(W * 2 - 20, 1, 14), mat([0, 40, W - 12]));
-    // overhead gantry crane
-    k.add('steel', G.box(W * 2 - 10, 8, 6), mat([0, H - 22, 30]));
+    // overhead gantry crane with hazard-striped bridge beam
+    k.add('hazard', G.box(W * 2 - 10, 8, 6), mat([0, H - 22, 30]));
     k.add('dark', G.box(16, 10, 14), mat([-30, H - 30, 30]));
     k.add('steel', G.cyl(0.8, 0.8, 60, 8), mat([-30, H - 66, 30]));
     k.add('dark', G.box(8, 4, 8), mat([-30, H - 97, 30]));
-    // floor lane markings and floor lights
+    // tactile industrial bay greebles: hydraulic blast-door pistons, wall coolant ducts, Kapton cryo skids & floodlight stanchions
     for (const s of [1, -1]) {
-      k.add('strip', G.box(0.9, 0.08, W * 1.8), mat([s * 120, 0.04, 0]));
+      // hydraulic door actuators & hazard jamb bumper flanking bay opening
+      k.add('hazard', G.box(6, 94, 4), mat([s * 116, 47, -W + 5]));
+      k.add('steel', G.cyl(2.2, 2.6, 84, 10), mat([s * 124, 48, -W + 8]));
+      k.add('dark', G.cyl(3.8, 3.8, 32, 10), mat([s * 124, 22, -W + 8]));
+      // overhead horizontal coolant & propellant pipe runs along both sidewalls
+      k.add('steel', G.cyl(2.6, 2.6, W * 1.9, 10), mat([s * (W - 9), 84, 0], [Math.PI / 2, 0, 0]));
+      k.add('dark', G.cyl(1.6, 1.6, W * 1.9, 8), mat([s * (W - 9), 90, 0], [Math.PI / 2, 0, 0]));
+      // Kapton-wrapped cryo propellant tanks & service manifold skids along deck edges
+      for (const z of [-95, 75]) {
+        k.add('dark', G.box(18, 2.5, 34), mat([s * 168, 1.25, z]));
+        k.add('foil', G.cyl(5.5, 5.5, 24, 14), mat([s * 168, 9, z], [Math.PI / 2, 0, 0]));
+        k.add('steel', G.torus(5.8, 0.55, 6, 14), mat([s * 168, 9, z - 8]));
+        k.add('steel', G.torus(5.8, 0.55, 6, 14), mat([s * 168, 9, z + 8]));
+      }
+      // corner gusset braces & amber work beacons
+      for (const z of [-120, 0, 120]) {
+        k.add('dark', G.box(16, 16, 3), mat([s * (W - 10), H - 14, z], [0, 0, s * 0.78]));
+        k.add('amber', G.box(1.6, 1.6, 1.6), mat([s * (W - 18), 44, z]));
+      }
+    }
+    // floor lane markings, hazard safety perimeter & floor lights
+    for (const s of [1, -1]) {
+      k.add('hazard', G.box(2.2, 0.08, W * 1.7), mat([s * 124, 0.04, 0]));
       k.add('strip', G.box(0.5, 0.08, W * 1.8), mat([s * 60, 0.04, 0]));
-      for (let z = -W + 10; z < W; z += 30) k.add('glow', G.box(2, 0.2, 2), mat([s * 128, 0.1, z]));
+      for (let z = -W + 10; z < W; z += 30) k.add('amber', G.box(2, 0.25, 2), mat([s * 128, 0.12, z]));
     }
     // cargo crates and tool carts
     for (let i = 0; i < 14; i++) {
       const x = (i % 2 ? 1 : -1) * (150 + (i * 37) % 30), z = -150 + i * 22;
-      k.add(i % 3 ? 'wall' : 'dark', G.rbox(10, 6 + (i % 3) * 3, 8, 0.6), mat([x, 3 + (i % 3) * 1.5, z], [0, i * 0.4, 0]));
+      k.add(i % 4 === 0 ? 'hazard' : i % 3 ? 'wall' : 'dark', G.rbox(10, 6 + (i % 3) * 3, 8, 0.6), mat([x, 3 + (i % 3) * 1.5, z], [0, i * 0.4, 0]));
     }
-    room.add(k.build(M, { uvTile: { floor: 18, wall: 10 } }));
+    room.add(k.build(M, { uvTile: { floor: 18, wall: 10, hazard: 8, foil: 8 } }));
     // signage
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), new THREE.MeshBasicMaterial({ map: signTexture('BAY 07', 'HELION YARDS · SHIP SERVICES') }));
     sign.position.set(0, 80, W - 2.2); sign.rotation.y = Math.PI;
@@ -302,8 +331,8 @@ export class Hangar {
     key.shadow.normalBias = 0.05;
     this.scene.add(key, key.target);
     this.key = key;
-    for (const [x, z, c] of [[-120, -120, 0xe4e8ee], [120, -120, 0xf2efe8], [-120, 120, 0xf2efe8], [120, 120, 0xe4e8ee]]) {
-      const s = new THREE.SpotLight(c, 0.9, 0, 0.55, 0.6, 0);
+    for (const [x, z, c] of [[-120, -120, 0xdce6f4], [120, -120, 0xffd29a], [-120, 120, 0xffd29a], [120, 120, 0xdce6f4]]) {
+      const s = new THREE.SpotLight(c, 1.05, 0, 0.58, 0.6, 0);
       s.position.set(x, H - 10, z);
       s.target.position.set(0, 0, 0);
       this.scene.add(s, s.target);

@@ -864,7 +864,7 @@ function makeGreebles(ship, S, keepOut = []) {
   const base = THREE.MathUtils.clamp(R * 0.013, 0.12, 1.8);
   const style = ship.style;
   const asym = style === 'pirate';
-  const tries = Math.round(THREE.MathUtils.clamp(R * 9, 90, 1100) * ({ sleek: 0.4, pirate: 1.2, armor: 0.9 }[style] || 1));
+  const tries = Math.round(THREE.MathUtils.clamp(R * 11.5, 115, 1350) * ({ sleek: 0.45, pirate: 1.3, armor: 1.0 }[style] || 1));
   const big = R > 30;
   const excl = [
     ...ship.hardpoints.map((h) => [new THREE.Vector3().fromArray(h.p), 2.6 * h.s + base]),
@@ -884,9 +884,9 @@ function makeGreebles(ship, S, keepOut = []) {
     const hit = S.cast(a, s, pu, pv);
     if (!hit || excl.some(([c, d]) => c.distanceTo(hit.p) < d)) continue;
     const t = r();
-    const kind = style === 'sleek' ? (t < 0.55 ? 'plate' : t < 0.8 ? 'vent' : t < 0.9 ? 'dome' : big ? 'windows' : 'vent')
-      : style === 'armor' ? (t < 0.6 ? 'armor' : t < 0.72 ? 'vent' : t < 0.82 ? 'cluster' : t < 0.9 ? 'pipe' : big ? 'windows' : 'armor')
-      : asym && t < 0.3 ? 'scrap' : asym && t < 0.38 ? 'girder' : t < 0.32 ? 'plate' : t < 0.46 ? 'vent' : t < 0.6 ? 'pipe' : t < 0.68 ? 'dome' : t < 0.76 ? (a === 1 && s === 1 ? 'mast' : 'cluster') : t < 0.88 ? 'cluster' : big ? 'windows' : 'plate';
+    const kind = style === 'sleek' ? (t < 0.48 ? 'plate' : t < 0.68 ? 'vent' : t < 0.78 ? 'rcs' : t < 0.88 ? 'dome' : big ? 'windows' : 'hatch')
+      : style === 'armor' ? (t < 0.46 ? 'armor' : t < 0.58 ? 'vent' : t < 0.68 ? 'radiator' : t < 0.76 ? 'rcs' : t < 0.84 ? 'hatch' : t < 0.92 ? 'pipe' : big ? 'windows' : 'cluster')
+      : asym && t < 0.28 ? 'scrap' : asym && t < 0.36 ? 'girder' : t < 0.24 ? 'plate' : t < 0.36 ? 'vent' : t < 0.46 ? 'pipe' : t < 0.55 ? 'radiator' : t < 0.63 ? 'rcs' : t < 0.71 ? 'hatch' : t < 0.77 ? 'dome' : t < 0.83 ? (a === 1 && s === 1 ? 'mast' : 'cluster') : t < 0.91 ? 'cluster' : big ? 'windows' : 'plate';
     const w = base * (1 + r() * 3), d = kind === 'pipe' ? base * (4 + r() * 8) : base * (1.5 + r() * 5);
     const e = Math.max(w, d) * 0.5;
     let flat = true;
@@ -931,6 +931,33 @@ function makeGreebles(ship, S, keepOut = []) {
       const pr = base * (0.12 + r() * 0.14);
       for (const x of r() < 0.5 ? [0] : [-pr * 1.5, pr * 1.5]) add('metal', G.cyl(pr, pr, d, 8), mat([x, pr, 0], [Math.PI / 2, 0, 0]));
       for (const z of [-d * 0.36, d * 0.36]) add('dark', G.box(pr * 6, pr * 2.8, base * 0.3), mat([0, pr * 1.4, z]));
+    } else if (kind === 'rcs') {
+      // 4-nozzle Reaction Control System thruster quad pod
+      const rs = base * (0.75 + r() * 0.45), rh = base * 0.42;
+      add('dark', G.rbox(rs * 1.4, rh, rs * 1.4, rs * 0.16), mat([0, rh * 0.5, 0]));
+      add('metal', G.cyl(rs * 0.36, rs * 0.44, rh * 0.55, 8), mat([0, rh + rh * 0.15, 0]));
+      for (let j = 0; j < 4; j++) {
+        const ang = j * Math.PI / 2 + Math.PI / 4;
+        add('gun', G.cyl(rs * 0.08, rs * 0.15, rs * 0.48, 8), mat([Math.cos(ang) * rs * 0.56, rh * 0.65, Math.sin(ang) * rs * 0.56], [Math.sin(ang) * 0.95, 0, -Math.cos(ang) * 0.95]));
+      }
+    } else if (kind === 'hatch') {
+      // bolted pressure access hatch with collar ring, corner fasteners & crossbar latch
+      const hw = Math.min(w, d) * 0.72, hh = base * 0.24;
+      add('dark', G.rbox(hw * 1.12, hh, hw * 1.12, hh * 0.35), mat([0, hh * 0.5, 0]));
+      add('hull', G.rbox(hw * 0.86, hh * 0.65, hw * 0.86, hh * 0.2), mat([0, hh + hh * 0.18, 0]));
+      add('metal', G.box(hw * 0.48, base * 0.09, base * 0.1), mat([0, hh * 1.65, 0]));
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        add('metal', G.cyl(base * 0.08, base * 0.08, hh * 0.5, 6), mat([sx * hw * 0.48, hh, sz * hw * 0.48]));
+      }
+    } else if (kind === 'radiator') {
+      // parallel finned heat-rejection manifold
+      const rh = base * (0.48 + r() * 0.32), nf = 4 + Math.floor(r() * 4);
+      add('dark', G.box(w * 0.95, base * 0.18, d * 0.95), mat([0, base * 0.09, 0]));
+      for (let j = 0; j < nf; j++) {
+        const z = -d * 0.4 + (j + 0.5) * (d * 0.8 / nf);
+        add('metal', G.box(w * 0.88, rh, base * 0.08), mat([0, base * 0.18 + rh * 0.5, z]));
+      }
+      add('gun', G.cyl(base * 0.12, base * 0.12, d * 0.92, 6), mat([w * 0.44, base * 0.24, 0], [Math.PI / 2, 0, 0]));
     } else if (kind === 'dome') {
       const dr = base * (0.4 + r() * 0.6);
       add('dark', G.cyl(dr * 1.15, dr * 1.25, base * 0.2, 14), mat([0, base * 0.1, 0]));

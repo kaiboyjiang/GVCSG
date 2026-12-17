@@ -123,15 +123,43 @@ export function hullMaps(opts = {}) {
     ro.fillStyle = `rgb(${Math.floor(rid() * 256)},${Math.round(rv)},${kind * 85})`;
     ro.fillRect(x + seam, y + seam, w - seam * 2, hh - seam * 2);
 
-    // bevel highlight on panel edges in height map
-    h.strokeStyle = 'rgba(255,255,255,0.25)';
+    // bevel highlight on panel edges in height map + subtle bare-metal edge wear
+    h.strokeStyle = 'rgba(255,255,255,0.32)';
     h.lineWidth = seam;
     h.strokeRect(x + seam * 2, y + seam * 2, w - seam * 4, hh - seam * 4);
+    if (wear > 0.15 && w > size / 24 && hh > size / 24) {
+      c.strokeStyle = `rgba(215,220,226,${(0.08 + wear * 0.14).toFixed(3)})`;
+      c.lineWidth = Math.max(1, seam * 0.55);
+      c.strokeRect(x + seam * 1.6, y + seam * 1.6, w - seam * 3.2, hh - seam * 3.2);
+    }
+
+    // corner hex-bolt fasteners on structural plates
+    if (w > size / 20 && hh > size / 20 && r() < 0.55) {
+      const bi = Math.max(seam * 3.5, Math.min(w, hh) * 0.1);
+      const br = Math.max(1.5, seam * 1.15);
+      for (const [bx, by] of [[x + bi, y + bi], [x + w - bi, y + bi], [x + bi, y + hh - bi], [x + w - bi, y + hh - bi]]) {
+        h.fillStyle = '#383838'; h.beginPath(); h.arc(bx, by, br * 1.45, 0, 7); h.fill();
+        h.fillStyle = '#e0e0e0'; h.beginPath(); h.arc(bx, by, br * 0.9, 0, 7); h.fill();
+        c.fillStyle = 'rgba(24,26,30,0.55)'; c.beginPath(); c.arc(bx, by, br * 1.35, 0, 7); c.fill();
+        c.fillStyle = 'rgba(195,202,210,0.45)'; c.beginPath(); c.arc(bx, by, br * 0.72, 0, 7); c.fill();
+      }
+    }
+
+    // recessed service hatch / inspection door with latch slots
+    if (w > size / 11 && hh > size / 11 && r() < 0.16) {
+      const hx = x + w * 0.18, hy = y + hh * 0.18, hw = w * 0.64, hhh = hh * 0.64;
+      h.strokeStyle = '#1c1c1c'; h.lineWidth = seam * 1.1; h.strokeRect(hx, hy, hw, hhh);
+      c.strokeStyle = 'rgba(12,14,18,0.75)'; c.lineWidth = seam; c.strokeRect(hx, hy, hw, hhh);
+      // recessed handle / latch bar
+      const lw = Math.min(hw * 0.28, size / 32), lh = Math.max(seam * 1.8, hhh * 0.08);
+      h.fillStyle = '#282828'; h.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
+      c.fillStyle = 'rgba(20,22,26,0.7)'; c.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
+    }
 
     // rivets
-    if (r() < 0.35) {
+    if (r() < 0.42) {
       const step = size / 64;
-      h.fillStyle = '#c8c8c8'; c.fillStyle = 'rgba(40,40,40,0.35)';
+      h.fillStyle = '#d4d4d4'; c.fillStyle = 'rgba(36,38,42,0.4)';
       for (let px = x + step; px < x + w - step / 2; px += step) {
         for (const py of [y + seam * 4, y + hh - seam * 4]) {
           h.beginPath(); h.arc(px, py, seam * 0.9, 0, 7); h.fill();
@@ -213,7 +241,7 @@ export function hullMaps(opts = {}) {
     }
   }
 
-  const nrm = normalFromHeight(hgt, opts.normalStrength || 2.2);
+  const nrm = normalFromHeight(hgt, opts.normalStrength || 2.8);
   return {
     map: toTexture(col, true),
     normalMap: toTexture(nrm, false),
@@ -224,10 +252,18 @@ export function hullMaps(opts = {}) {
 
 export function rockMaps(seed = 7, size = 512, tint = [120, 110, 100]) {
   const r = rng(seed);
-  const col = canvas(size), hgt = canvas(size);
-  const c = col.getContext('2d', { willReadFrequently: true }), h = hgt.getContext('2d', { willReadFrequently: true });
+  const col = canvas(size), hgt = canvas(size), rough = canvas(size);
+  const c = col.getContext('2d', { willReadFrequently: true }), h = hgt.getContext('2d', { willReadFrequently: true }), ro = rough.getContext('2d');
   c.fillStyle = `rgb(${tint})`; c.fillRect(0, 0, size, size);
   h.fillStyle = '#808080'; h.fillRect(0, 0, size, size);
+  ro.fillStyle = 'rgb(235,235,235)'; ro.fillRect(0, 0, size, size);
+  // stratified geological bands
+  for (let i = 0; i < 18; i++) {
+    const y = r() * size, bh = 6 + r() * 24;
+    const tone = r() < 0.5 ? 'rgba(30,26,22,0.14)' : 'rgba(185,172,155,0.12)';
+    c.fillStyle = tone; c.fillRect(0, y, size, bh);
+    h.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'; h.fillRect(0, y, size, bh);
+  }
   // layered noise blobs (wrap-around so it tiles)
   for (let pass = 0; pass < 4; pass++) {
     const n = 60 * (pass + 1) * (pass + 1);
@@ -238,28 +274,41 @@ export function rockMaps(seed = 7, size = 512, tint = [120, 110, 100]) {
       for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
         const g = h.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rr);
         const k = v < 0.5 ? '0,0,0' : '255,255,255';
-        g.addColorStop(0, `rgba(${k},${0.12})`); g.addColorStop(1, `rgba(${k},0)`);
+        g.addColorStop(0, `rgba(${k},${0.13})`); g.addColorStop(1, `rgba(${k},0)`);
         h.fillStyle = g; h.fillRect(x + ox - rr, y + oy - rr, rr * 2, rr * 2);
         const gc = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rr);
         const t = v < 0.5 ? '40,34,30' : '190,178,160';
-        gc.addColorStop(0, `rgba(${t},${0.09})`); gc.addColorStop(1, `rgba(${t},0)`);
+        gc.addColorStop(0, `rgba(${t},${0.10})`); gc.addColorStop(1, `rgba(${t},0)`);
         c.fillStyle = gc; c.fillRect(x + ox - rr, y + oy - rr, rr * 2, rr * 2);
       }
     }
   }
+  // metallic ore veins & specular pockets
+  for (let i = 0; i < 24; i++) {
+    let x = r() * size, y = r() * size;
+    c.strokeStyle = `rgba(176,164,142,${(0.18 + r() * 0.2).toFixed(2)})`;
+    ro.strokeStyle = 'rgba(95,95,95,0.75)';
+    c.lineWidth = ro.lineWidth = 1.5 + r() * 3;
+    c.beginPath(); ro.beginPath(); c.moveTo(x, y); ro.moveTo(x, y);
+    for (let k = 0; k < 8; k++) {
+      x += (r() - 0.5) * 32; y += (r() - 0.5) * 26;
+      c.lineTo(x, y); ro.lineTo(x, y);
+    }
+    c.stroke(); ro.stroke();
+  }
   // craters
-  for (let i = 0; i < 40; i++) {
-    const x = r() * size, y = r() * size, rr = 3 + r() * size / 22;
+  for (let i = 0; i < 48; i++) {
+    const x = r() * size, y = r() * size, rr = 3 + r() * size / 20;
     const g = h.createRadialGradient(x, y, rr * 0.2, x, y, rr);
-    g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.8, 'rgba(0,0,0,0.1)');
-    g.addColorStop(0.9, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    g.addColorStop(0, 'rgba(0,0,0,0.42)'); g.addColorStop(0.78, 'rgba(0,0,0,0.12)');
+    g.addColorStop(0.9, 'rgba(255,255,255,0.42)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     h.fillStyle = g; h.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
   // cracks
-  h.strokeStyle = 'rgba(0,0,0,0.6)'; c.strokeStyle = 'rgba(20,18,16,0.5)';
-  for (let i = 0; i < 30; i++) {
+  h.strokeStyle = 'rgba(0,0,0,0.65)'; c.strokeStyle = 'rgba(18,16,14,0.55)';
+  for (let i = 0; i < 36; i++) {
     let x = r() * size, y = r() * size;
-    h.lineWidth = c.lineWidth = 1 + r() * 1.5;
+    h.lineWidth = c.lineWidth = 1 + r() * 1.6;
     h.beginPath(); c.beginPath(); h.moveTo(x, y); c.moveTo(x, y);
     for (let k = 0; k < 12; k++) {
       x += (r() - 0.5) * 24; y += (r() - 0.5) * 24;
@@ -270,17 +319,21 @@ export function rockMaps(seed = 7, size = 512, tint = [120, 110, 100]) {
   // fine grain
   const img = c.getImageData(0, 0, size, size);
   for (let i = 0; i < img.data.length; i += 4) {
-    const n = (r() - 0.5) * 18;
+    const n = (r() - 0.5) * 20;
     img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
   }
   c.putImageData(img, 0, 0);
   const himg = h.getImageData(0, 0, size, size);
   for (let i = 0; i < himg.data.length; i += 4) {
-    const n = (r() - 0.5) * 30;
+    const n = (r() - 0.5) * 34;
     himg.data[i] += n; himg.data[i + 1] += n; himg.data[i + 2] += n;
   }
   h.putImageData(himg, 0, 0);
-  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 3.5), false) };
+  return {
+    map: toTexture(col, true),
+    normalMap: toTexture(normalFromHeight(hgt, 4.0), false),
+    roughnessMap: toTexture(rough, false),
+  };
 }
 
 export function glowTexture(size = 128, falloff = 2.2) {
@@ -343,49 +396,138 @@ export function hexTexture(size = 128) {
   return toTexture(c, true, false);
 }
 
-// Emissive window strips for stations.
+// Emissive window strips for stations, with recessed structural mullions & armored viewport normal map.
 export function windowMaps(seed = 11, size = 512) {
   const r = rng(seed);
-  const col = canvas(size), em = canvas(size);
-  const c = col.getContext('2d'), e = em.getContext('2d');
-  c.fillStyle = 'rgb(150,152,156)'; c.fillRect(0, 0, size, size);
+  const col = canvas(size), em = canvas(size), hgt = canvas(size);
+  const c = col.getContext('2d'), e = em.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = 'rgb(112,116,122)'; c.fillRect(0, 0, size, size);
   e.fillStyle = '#000'; e.fillRect(0, 0, size, size);
+  h.fillStyle = '#c8c8c8'; h.fillRect(0, 0, size, size);
   const rows = 16, cols = 32;
+  const cw = size / cols, ch = size / rows;
   for (let y = 0; y < rows; y++) {
-    if (r() < 0.35) continue;
+    // horizontal bulkhead seam
+    c.fillStyle = 'rgb(46,50,56)'; c.fillRect(0, y * ch, size, 3);
+    h.fillStyle = '#505050'; h.fillRect(0, y * ch, size, 3);
+    if (r() < 0.32) continue;
     for (let x = 0; x < cols; x++) {
-      const px = x * size / cols, py = y * size / rows;
-      c.fillStyle = 'rgb(20,22,26)';
-      c.fillRect(px + 3, py + 6, size / cols - 6, size / rows - 12);
-      if (r() < 0.55) {
-        const warm = r() < 0.7;
-        e.fillStyle = warm ? `rgb(255,${200 + r() * 40},${130 + r() * 60})` : 'rgb(170,210,255)';
-        e.globalAlpha = 0.5 + r() * 0.5;
-        e.fillRect(px + 3, py + 6, size / cols - 6, size / rows - 12);
+      const px = x * cw, py = y * ch;
+      // armored window bezel & recessed glass cavity
+      c.fillStyle = 'rgb(52,56,62)'; c.fillRect(px + 1, py + 4, cw - 2, ch - 8);
+      h.fillStyle = '#e8e8e8'; h.fillRect(px + 1, py + 4, cw - 2, ch - 8);
+      c.fillStyle = 'rgb(16,18,22)'; c.fillRect(px + 3, py + 6, cw - 6, ch - 12);
+      h.fillStyle = '#282828'; h.fillRect(px + 3, py + 6, cw - 6, ch - 12);
+      if (r() < 0.56) {
+        const warm = r() < 0.72;
+        e.fillStyle = warm ? `rgb(255,${192 + r() * 44},${115 + r() * 58})` : 'rgb(162,208,248)';
+        e.globalAlpha = 0.45 + r() * 0.55;
+        const blind = r() < 0.25 ? 0.55 : 1;
+        e.fillRect(px + 3, py + 6, cw - 6, (ch - 12) * blind);
         e.globalAlpha = 1;
       }
     }
   }
-  return { map: toTexture(col, true), emissiveMap: toTexture(em, true) };
+  return {
+    map: toTexture(col, true),
+    emissiveMap: toTexture(em, true),
+    normalMap: toTexture(normalFromHeight(hgt, 2.8), false),
+  };
+}
+
+export function solarPanelPBR(size = 256) {
+  const col = canvas(size), hgt = canvas(size);
+  const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = 'rgb(12,18,38)'; c.fillRect(0, 0, size, size);
+  h.fillStyle = '#606060'; h.fillRect(0, 0, size, size);
+  const n = 8, cs = size / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const g = c.createLinearGradient(x * cs, y * cs, (x + 1) * cs, (y + 1) * cs);
+    g.addColorStop(0, 'rgb(24,40,86)'); g.addColorStop(1, 'rgb(10,18,46)');
+    c.fillStyle = g;
+    c.fillRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4);
+    h.fillStyle = '#909090';
+    h.fillRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4);
+    // fine copper/silver collector busbars inside each cell
+    c.fillStyle = 'rgba(205,172,110,0.28)';
+    c.fillRect(x * cs + cs * 0.48, y * cs + 2, 1.5, cs - 4);
+    for (let k = 1; k < 4; k++) {
+      c.fillStyle = 'rgba(155,170,200,0.18)';
+      c.fillRect(x * cs + 3, y * cs + k * (cs / 4), cs - 6, 1);
+    }
+  }
+  c.strokeStyle = 'rgba(170,180,196,0.6)'; c.lineWidth = 2.5;
+  h.strokeStyle = '#e0e0e0'; h.lineWidth = 3;
+  for (let i = 0; i <= n; i++) {
+    c.beginPath(); c.moveTo(i * cs, 0); c.lineTo(i * cs, size); c.stroke();
+    c.beginPath(); c.moveTo(0, i * cs); c.lineTo(size, i * cs); c.stroke();
+    h.beginPath(); h.moveTo(i * cs, 0); h.lineTo(i * cs, size); h.stroke();
+    h.beginPath(); h.moveTo(0, i * cs); h.lineTo(size, i * cs); h.stroke();
+  }
+  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 2.2), false) };
 }
 
 export function solarPanelMaps(size = 256) {
-  const col = canvas(size);
-  const c = col.getContext('2d');
-  c.fillStyle = 'rgb(14,22,48)'; c.fillRect(0, 0, size, size);
-  const n = 8;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const g = c.createLinearGradient(x * size / n, y * size / n, (x + 1) * size / n, (y + 1) * size / n);
-    g.addColorStop(0, 'rgb(28,44,96)'); g.addColorStop(1, 'rgb(12,20,52)');
-    c.fillStyle = g;
-    c.fillRect(x * size / n + 2, y * size / n + 2, size / n - 4, size / n - 4);
+  return solarPanelPBR(size).map;
+}
+
+// Weathered industrial yellow-amber / charcoal hazard chevron plating.
+export function hazardStripeMaps(size = 256, seed = 41) {
+  const r = rng(seed);
+  const col = canvas(size), hgt = canvas(size);
+  const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = '#c88c1e'; c.fillRect(0, 0, size, size);
+  h.fillStyle = '#909090'; h.fillRect(0, 0, size, size);
+  c.fillStyle = '#1b1d21';
+  const sw = size / 4;
+  for (let k = -size; k < size * 2; k += sw) {
+    c.beginPath();
+    c.moveTo(k, size); c.lineTo(k + sw * 0.5, size);
+    c.lineTo(k + sw * 0.5 + size, 0); c.lineTo(k + size, 0);
+    c.closePath(); c.fill();
   }
-  c.strokeStyle = 'rgba(180,190,210,0.5)'; c.lineWidth = 2;
-  for (let i = 0; i <= n; i++) {
-    c.beginPath(); c.moveTo(i * size / n, 0); c.lineTo(i * size / n, size); c.stroke();
-    c.beginPath(); c.moveTo(0, i * size / n); c.lineTo(size, i * size / n); c.stroke();
+  // border wear & grime scratches
+  grime(c, size, r, 45, 'rgba(26,22,18,A)', size / 7, 0.45);
+  for (let i = 0; i < 120; i++) {
+    const x = r() * size, y = r() * size, len = 6 + r() * 24;
+    c.strokeStyle = `rgba(140,145,152,${(0.12 + r() * 0.18).toFixed(2)})`;
+    c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * len, y + (r() - 0.5) * len); c.stroke();
   }
-  return toTexture(col, true);
+  h.strokeStyle = '#303030'; h.lineWidth = 4; h.strokeRect(2, 2, size - 4, size - 4);
+  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 2.0), false) };
+}
+
+// Crinkled gold/amber NASA-style Kapton thermal MLI insulation blanket.
+export function kaptonFoilMaps(size = 256, seed = 51) {
+  const r = rng(seed);
+  const col = canvas(size), hgt = canvas(size);
+  const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = '#b48224'; c.fillRect(0, 0, size, size);
+  h.fillStyle = '#808080'; h.fillRect(0, 0, size, size);
+  // faceted foil crinkle triangles
+  for (let i = 0; i < 240; i++) {
+    const x = r() * size, y = r() * size, s = 10 + r() * 28;
+    const shade = Math.round(90 + r() * 145);
+    const warm = Math.round(145 + r() * 75);
+    const pts = [[x, y], [x + (r() - 0.5) * s * 2, y + (r() - 0.5) * s * 2], [x + (r() - 0.5) * s * 2, y + (r() - 0.5) * s * 2]];
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      h.fillStyle = `rgb(${shade},${shade},${shade})`;
+      h.beginPath(); h.moveTo(pts[0][0] + ox, pts[0][1] + oy); h.lineTo(pts[1][0] + ox, pts[1][1] + oy); h.lineTo(pts[2][0] + ox, pts[2][1] + oy); h.closePath(); h.fill();
+      c.fillStyle = `rgba(${warm},${Math.round(warm * 0.68)},${Math.round(warm * 0.16)},0.35)`;
+      c.beginPath(); c.moveTo(pts[0][0] + ox, pts[0][1] + oy); c.lineTo(pts[1][0] + ox, pts[1][1] + oy); c.lineTo(pts[2][0] + ox, pts[2][1] + oy); c.closePath(); c.fill();
+    }
+  }
+  // quilt tape grid seams
+  c.strokeStyle = 'rgba(70,48,14,0.45)'; c.lineWidth = 2;
+  h.strokeStyle = '#383838'; h.lineWidth = 2;
+  for (let g = 0; g < size; g += size / 4) {
+    c.beginPath(); c.moveTo(g, 0); c.lineTo(g, size); c.stroke();
+    c.beginPath(); c.moveTo(0, g); c.lineTo(size, g); c.stroke();
+    h.beginPath(); h.moveTo(g, 0); h.lineTo(g, size); h.stroke();
+    h.beginPath(); h.moveTo(0, g); h.lineTo(size, g); h.stroke();
+  }
+  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 3.8), false) };
 }
 
 // Radial engine-throat gradient: white-hot centre, injector rings and vanes, cooler lip.

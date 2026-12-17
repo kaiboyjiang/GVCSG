@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE, LOGDEPTH_VERT_PARS, LOGDEPTH_VERT, LOGDEPTH_FRAG_PARS, LOGDEPTH_FRAG } from './shaders.js';
-import { hullMaps, rockMaps, windowMaps, solarPanelMaps, glowTexture, rng, untile } from './textures.js';
+import { hullMaps, rockMaps, windowMaps, solarPanelPBR, hazardStripeMaps, kaptonFoilMaps, glowTexture, rng, untile } from './textures.js';
 import { Kit, G, mat, boxUV } from './geo.js';
 import { SYSTEMS } from './systems.js';
 
@@ -410,21 +410,28 @@ function makeRing(P) {
 }
 
 export function stationMaterials(env) {
-  const hull = hullMaps({ seed: 21, base: [176, 178, 182], accent: [196, 92, 30], accentChance: 0.05, darkChance: 0.14, wear: 0.6, labels: ['ARDENT', 'BAY 04', 'DOCK', 'AUX', 'C-12', 'VENT'] });
-  const dark = hullMaps({ seed: 22, base: [70, 72, 76], accent: [140, 40, 30], accentChance: 0.02, darkChance: 0.2, wear: 0.5 });
+  const hull = hullMaps({ seed: 21, base: [172, 174, 178], accent: [196, 92, 30], accentChance: 0.06, darkChance: 0.16, wear: 0.7, hazardChance: 0.04, normalStrength: 3.0, labels: ['ARDENT', 'BAY 04', 'DOCK', 'AUX', 'C-12', 'VENT'] });
+  const dark = hullMaps({ seed: 22, base: [64, 67, 72], accent: [148, 46, 28], accentChance: 0.03, darkChance: 0.22, wear: 0.65, normalStrength: 3.0 });
   const win = windowMaps(23);
+  const sol = solarPanelPBR();
+  const haz = hazardStripeMaps(256, 41);
+  const foil = kaptonFoilMaps(256, 51);
   const m = {
-    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.55, roughness: 0.6, envMap: env, envMapIntensity: 0.6 }), hull),
-    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.8, roughness: 0.5, envMap: env, envMapIntensity: 0.6 }), dark),
-    window: new THREE.MeshStandardMaterial({ map: win.map, emissiveMap: win.emissiveMap, emissive: new THREE.Color(2.2, 2.0, 1.7), metalness: 0.5, roughness: 0.4, envMap: env, envMapIntensity: 0.5 }),
-    solar: new THREE.MeshStandardMaterial({ map: solarPanelMaps(), metalness: 0.7, roughness: 0.18, envMap: env, envMapIntensity: 1.2, side: THREE.DoubleSide }),
-    light: new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.5, 4.5) }),
+    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.58, roughness: 0.58, envMap: env, envMapIntensity: 0.68 }), hull),
+    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.82, roughness: 0.48, envMap: env, envMapIntensity: 0.68 }), dark),
+    metal: new THREE.MeshStandardMaterial({ color: 0x9aa2ac, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), metalness: 0.9, roughness: 0.34, envMap: env, envMapIntensity: 0.9 }),
+    hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, metalness: 0.35, roughness: 0.62, envMap: env, envMapIntensity: 0.55 }),
+    foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.92, roughness: 0.28, envMap: env, envMapIntensity: 1.15 }),
+    window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, emissiveMap: win.emissiveMap, emissive: new THREE.Color(2.2, 1.95, 1.6), metalness: 0.55, roughness: 0.42, envMap: env, envMapIntensity: 0.55 }),
+    solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, metalness: 0.72, roughness: 0.2, envMap: env, envMapIntensity: 1.2, side: THREE.DoubleSide }),
+    light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.2, 4.1) }),
+    amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 3.1, 0.65) }),
     red: new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 0.6, 0.3) }),
     blue: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.5, 8) }),
-    hangar: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.5, 1.3) }),
+    hangar: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.45, 1.2) }),
     gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.95, roughness: 0.32, envMap: env, envMapIntensity: 1.1 }),
   };
-  m.light.userData.noShadow = m.red.userData.noShadow = m.blue.userData.noShadow = m.hangar.userData.noShadow = true;
+  m.light.userData.noShadow = m.amber.userData.noShadow = m.red.userData.noShadow = m.blue.userData.noShadow = m.hangar.userData.noShadow = true;
   return m;
 }
 
@@ -453,11 +460,28 @@ function bayPod(k, a, r0, y, W, H, D) {
     put('hull', G.box(t, H, D), sx * (W / 2 + t / 2), 0, -D / 2);
     put('window', G.box(t + 1, 8, D * 0.7), sx * (W / 2 + t / 2), H * 0.28, -D * 0.55);
     put('light', G.box(3, 2, D - 20), sx * (W / 2 - 8), H / 2 - 3, -D / 2);
-    put('light', G.box(2, 1.5, D - 20), sx * (W / 2 - 2), -H / 2 + 6, -D / 2);
+    put('amber', G.box(2, 1.5, D - 20), sx * (W / 2 - 2), -H / 2 + 6, -D / 2);
     put('hangar', G.box(2, 0.6, D - 10), sx * W * 0.22, -H / 2 + 0.4, -D / 2);
     put('dark', G.box(t + 12, H + 2 * t + 24, 16), sx * (W / 2 + t / 2), 0, 0);
+    // tactile hazard-striped blast-door jambs, hydraulic actuators & exterior fuel conduits
+    put('hazard', G.box(8, H + 12, 4), sx * (W / 2 + 2), 0, 8.5);
+    put('metal', G.cyl(3.2, 3.2, H * 0.65, 8), sx * (W / 2 + t + 8), 0, -4);
+    put('metal', G.cyl(2.4, 2.4, D * 0.88, 8), sx * (W / 2 + t + 3.5), -H * 0.18, -D / 2);
+    put('metal', G.cyl(1.8, 1.8, D * 0.88, 8), sx * (W / 2 + t + 3.5), -H * 0.28, -D / 2);
+    // exterior blast-door gusset ribs & approach guide rails
+    put('dark', G.box(6, 12, 48), sx * (W / 2 + 6), -H / 2 - 4, 22);
+    put('amber', G.box(2.5, 2.5, 42), sx * (W / 2 + 6), -H / 2 + 3, 22);
+    for (let z = -D + 35; z < -15; z += 65) {
+      put('dark', G.box(5, H + 2 * t + 8, 10), sx * (W / 2 + t + 2), 0, z);
+    }
   }
-  for (const sy of [-1, 1]) put('dark', G.box(W + 2 * t + 24, t + 12, 16), 0, sy * (H / 2 + t / 2), 0);
+  for (const sy of [-1, 1]) {
+    put('dark', G.box(W + 2 * t + 24, t + 12, 16), 0, sy * (H / 2 + t / 2), 0);
+    put('hazard', G.box(W + 6, 6, 4), 0, sy * (H / 2 + 3), 8.5);
+  }
+  // top spine vent cowls & Kapton thermal header box on roof of bay pod
+  put('foil', G.box(W * 0.34, 10, D * 0.42), 0, H / 2 + t + 5, -D * 0.52);
+  put('metal', G.box(W * 0.38, 3, D * 0.45), 0, H / 2 + t + 10.5, -D * 0.52);
   for (let z = -D + 30; z < -20; z += 55) {
     put('dark', G.box(W, 8, 8), 0, H / 2 - 4, z);
     put('light', G.box(W * 0.4, 1.5, 3), 0, H / 2 - 8.5, z);
@@ -485,28 +509,108 @@ function finishPods(pods, addBeacon, colliders) {
 function ribbedSection(k, R, y0, y1, n, a0 = 0) {
   for (let i = 0; i < n; i++) {
     const a = a0 + i / n * Math.PI * 2;
-    k.add('dark', G.box(4, y1 - y0, 6), mat([Math.cos(a) * (R + 2), (y0 + y1) / 2, Math.sin(a) * (R + 2)], [0, -a, 0]));
+    k.add(i % 4 === 0 ? 'metal' : 'dark', G.box(4, y1 - y0, 6), mat([Math.cos(a) * (R + 2), (y0 + y1) / 2, Math.sin(a) * (R + 2)], [0, -a, 0]));
+    if (i % 3 === 0) k.add('metal', G.cyl(1.4, 1.4, y1 - y0, 6), mat([Math.cos(a + 0.06) * (R + 5), (y0 + y1) / 2, Math.sin(a + 0.06) * (R + 5)]));
   }
-  for (let y = y0 + 24; y < y1 - 10; y += 34) k.add('window', G.cyl(R + 0.6, R + 0.6, 3, 48, true), mat([0, y, 0]));
+  for (let y = y0 + 24; y < y1 - 10; y += 34) {
+    k.add('window', G.cyl(R + 0.6, R + 0.6, 3, 48, true), mat([0, y, 0]));
+    k.add('dark', G.cyl(R + 3.2, R + 3.2, 2.2, 48), mat([0, y - 5, 0]));
+  }
 }
 function dish(k, p, R, tilt, yaw) {
   const m = mat(p, [tilt, yaw, 0]);
   k.add('hull', G.lathe([[0.5, 0], [R * 0.5, R * 0.08], [R, R * 0.3], [R * 1.02, R * 0.31]], 24), m);
-  k.add('dark', G.cyl(R * 0.03, R * 0.03, R * 0.7, 6), m.clone().multiply(mat([0, R * 0.35, 0])));
-  k.add('dark', G.cyl(R * 0.16, R * 0.2, R * 0.5, 10), m.clone().multiply(mat([0, -R * 0.2, 0])));
+  k.add('metal', G.torus(R * 1.01, R * 0.025, 6, 24), m.clone().multiply(mat([0, R * 0.31, 0], [Math.PI / 2, 0, 0])));
+  // tripod feed-horn struts & secondary sub-reflector
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2;
+    k.add('metal', G.cyl(R * 0.02, R * 0.02, R * 0.85, 6), m.clone().multiply(mat([Math.cos(a) * R * 0.38, R * 0.44, Math.sin(a) * R * 0.38], [Math.sin(a) * 0.42, 0, -Math.cos(a) * 0.42])));
+  }
+  k.add('dark', G.cyl(R * 0.14, R * 0.06, R * 0.16, 10), m.clone().multiply(mat([0, R * 0.7, 0])));
+  k.add('foil', G.cyl(R * 0.18, R * 0.22, R * 0.35, 10), m.clone().multiply(mat([0, -R * 0.18, 0])));
+  k.add('dark', G.box(R * 0.45, R * 0.22, R * 0.45), m.clone().multiply(mat([0, -R * 0.4, 0])));
 }
 function containers(k, r, p, yaw, nx, ny, nz) {
-  const keys = ['hull', 'dark', 'gold'];
+  const keys = ['hull', 'dark', 'gold', 'hazard', 'foil'];
   for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) {
     if (y > 0 && r() < 0.3) continue;
-    k.add(keys[Math.floor(r() * (r() < 0.9 ? 2 : 3))], G.box(11, 11, 26), mat(p, [0, yaw, 0]).multiply(mat([(x - (nx - 1) / 2) * 12, y * 12, (z - (nz - 1) / 2) * 27])));
+    const baseM = mat(p, [0, yaw, 0]).multiply(mat([(x - (nx - 1) / 2) * 12, y * 12, (z - (nz - 1) / 2) * 27]));
+    const pick = r() < 0.78 ? (r() < 0.55 ? 0 : 1) : r() < 0.88 ? 2 : r() < 0.94 ? 3 : 4;
+    k.add(keys[pick], G.box(10.6, 10.6, 25.4), baseM);
+    // corner frame rails & twist-lock end bulkheads
+    k.add('metal', G.box(11.1, 11.1, 1.4), baseM.clone().multiply(mat([0, 0, -12.3])));
+    k.add('metal', G.box(11.1, 11.1, 1.4), baseM.clone().multiply(mat([0, 0, 12.3])));
   }
 }
 function arrayLights(k, from, to, n) {
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    k.add('light', G.box(3, 3, 3), mat([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t]));
+    k.add(i % 3 === 0 ? 'amber' : 'light', G.box(3, 3, 3), mat([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t]));
   }
+}
+// NASA-punk Kapton-wrapped cryogenic propellant tank farm with manifold pipes & cradle frame
+function cryoTankCluster(k, r, p, yaw, scale = 1) {
+  const m0 = mat(p, [0, yaw, 0]);
+  const s = scale;
+  k.add('dark', G.box(46 * s, 4 * s, 72 * s), m0.clone().multiply(mat([0, -16 * s, 0])));
+  for (const sx of [-13 * s, 13 * s]) {
+    for (const sz of [-20 * s, 0, 20 * s]) {
+      k.add(r() < 0.7 ? 'foil' : 'hull', G.sphere(10.5 * s, 14, 10), m0.clone().multiply(mat([sx, 0, sz])));
+      k.add('metal', G.torus(10.9 * s, 0.9 * s, 6, 16), m0.clone().multiply(mat([sx, 0, sz], [Math.PI / 2, 0, 0])));
+      k.add('dark', G.cyl(1.4 * s, 1.8 * s, 16 * s, 6), m0.clone().multiply(mat([sx, -8 * s, sz])));
+    }
+    k.add('metal', G.cyl(1.6 * s, 1.6 * s, 56 * s, 8), m0.clone().multiply(mat([sx, 12 * s, 0], [Math.PI / 2, 0, 0])));
+  }
+  k.add('hazard', G.box(48 * s, 2.5 * s, 4 * s), m0.clone().multiply(mat([0, -13.5 * s, 35 * s])));
+}
+// Bolted industrial docking collar with clamp jaws, hazard bumper, and umbilical guide arms
+function dockingCollar(k, p, rot, R = 48) {
+  const m0 = mat(p, rot);
+  k.add('dark', G.cyl(R, R * 1.06, 26, 24), m0);
+  k.add('hazard', G.torus(R * 0.96, 3.2, 6, 24), m0.clone().multiply(mat([0, 14, 0], [Math.PI / 2, 0, 0])));
+  k.add('metal', G.torus(R * 0.78, 2.2, 6, 24), m0.clone().multiply(mat([0, 16, 0], [Math.PI / 2, 0, 0])));
+  k.add('hangar', G.cyl(R * 0.62, R * 0.62, 2, 16), m0.clone().multiply(mat([0, 12, 0])));
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    k.add('metal', G.box(6, 20, 10), m0.clone().multiply(mat([Math.cos(a) * (R + 2), 6, Math.sin(a) * (R + 2)], [0, -a, 0])));
+    if (i % 2 === 0) k.add('amber', G.box(3, 3, 3), m0.clone().multiply(mat([Math.cos(a) * (R + 7), 15, Math.sin(a) * (R + 7)])));
+  }
+}
+// Finned industrial thermal-rejection radiator array on a coolant manifold boom
+function radiatorArray(k, p, yaw, w, h, panels = 4) {
+  const m0 = mat(p, [0, yaw, 0]);
+  k.add('metal', G.cyl(3.2, 3.2, w, 8), m0.clone().multiply(mat([0, 0, 0], [0, 0, Math.PI / 2])));
+  k.add('dark', G.box(w, 6, 6), m0.clone().multiply(mat([0, 0, 0])));
+  const pw = (w - 20) / panels;
+  for (let i = 0; i < panels; i++) {
+    const x = -w / 2 + 10 + (i + 0.5) * pw;
+    k.add('hull', G.box(pw * 0.84, 2.2, h), m0.clone().multiply(mat([x, 0, 0])));
+    k.add('metal', G.box(pw * 0.88, 3.4, 3), m0.clone().multiply(mat([x, 0, h * 0.48])));
+    k.add('metal', G.box(pw * 0.88, 3.4, 3), m0.clone().multiply(mat([x, 0, -h * 0.48])));
+    k.add('foil', G.box(6, 5, 10), m0.clone().multiply(mat([x, 0, 0])));
+  }
+}
+// Lattice-braced orbital communications & telemetry spire
+function commSpire(k, p, h = 160) {
+  const m0 = mat(p);
+  k.add('dark', G.cyl(10, 14, 18, 8), m0.clone().multiply(mat([0, 9, 0])));
+  k.add('foil', G.box(16, 12, 16), m0.clone().multiply(mat([0, 22, 0])));
+  k.add('metal', G.cyl(2.2, 4.2, h, 8), m0.clone().multiply(mat([0, 18 + h / 2, 0])));
+  for (let f = 0.25; f <= 0.85; f += 0.2) {
+    const y = 18 + h * f, s = 26 * (1 - f * 0.55);
+    k.add('metal', G.box(s, 1.8, 1.8), m0.clone().multiply(mat([0, y, 0])));
+    k.add('metal', G.box(1.8, 1.8, s), m0.clone().multiply(mat([0, y, 0])));
+  }
+  k.add('amber', G.box(3.5, 3.5, 3.5), m0.clone().multiply(mat([0, 18 + h + 2, 0])));
+}
+// Industrial cargo gantry crane with hazard-striped boom & hoist trolley
+function cargoCrane(k, p, yaw, len = 120) {
+  const m0 = mat(p, [0, yaw, 0]);
+  k.add('dark', G.box(14, 62, 14), m0.clone().multiply(mat([0, 31, 0])));
+  k.add('hazard', G.box(16, 8, len), m0.clone().multiply(mat([0, 62, len * 0.28])));
+  k.add('metal', G.box(22, 10, 20), m0.clone().multiply(mat([0, 56, len * 0.42])));
+  k.add('metal', G.cyl(1.4, 1.4, 34, 6), m0.clone().multiply(mat([0, 38, len * 0.42])));
+  k.add('amber', G.box(4, 3, 4), m0.clone().multiply(mat([0, 67, len * 0.74])));
 }
 
 // ---------------------------------------------------------------- station
@@ -538,26 +642,30 @@ function buildStation(M) {
     k.add('dark', G.box(74, 8, L - 30), mat([c * (L / 2 + 60), -200, s * (L / 2 + 60)], [0, Math.atan2(c, s), 0]));
     k.add('window', G.box(71, 10, L - 60), mat([c * (L / 2 + 60), -235, s * (L / 2 + 60)], [0, Math.atan2(c, s), 0]));
     // docking collar at end
-    k.add('dark', G.cyl(48, 48, 40, 24), mat([c * (L + 70), -230, s * (L + 70)], [Math.PI / 2, 0, -a + Math.PI / 2]));
+    dockingCollar(k, [c * (L + 70), -230, s * (L + 70)], [Math.PI / 2, 0, -a + Math.PI / 2], 46);
   }
   // habitat ring (rotates)
   const ringK = new Kit();
   ringK.add('hull', G.torus(420, 34, 24, 160), mat([0, 0, 0], [Math.PI / 2, 0, 0]));
   ringK.add('window', G.torus(420, 34.6, 4, 160), mat([0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.55]));
   ringK.add('dark', G.torus(420, 38, 8, 160), mat([0, 0, 0], [Math.PI / 2, 0, 0], [1.0, 1.0, 0.12]));
+  ringK.add('metal', G.torus(384, 3.2, 6, 128), mat([0, 0, 0], [Math.PI / 2, 0, 0]));
+  ringK.add('metal', G.torus(456, 3.2, 6, 128), mat([0, 0, 0], [Math.PI / 2, 0, 0]));
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2;
     ringK.add('dark', G.cyl(9, 9, 300, 12), mat([Math.cos(a) * 270, 0, Math.sin(a) * 270], [0, -a, Math.PI / 2]));
-    ringK.add('hull', G.cyl(16, 16, 40, 16), mat([Math.cos(a) * 140, 0, Math.sin(a) * 140], [0, -a, Math.PI / 2]));
+    ringK.add('metal', G.cyl(3.2, 3.2, 290, 8), mat([Math.cos(a) * 270, 12, Math.sin(a) * 270], [0, -a, Math.PI / 2]));
+    ringK.add('foil', G.cyl(17, 17, 36, 16), mat([Math.cos(a) * 140, 0, Math.sin(a) * 140], [0, -a, Math.PI / 2]));
     ringK.add('hull', G.rbox(60, 80, 90, 6), mat([Math.cos(a) * 420, 0, Math.sin(a) * 420], [0, -a, 0]));
-    ringK.add('light', G.box(2, 2, 2), mat([Math.cos(a) * 462, 0, Math.sin(a) * 462]));
+    ringK.add('hazard', G.box(64, 5, 18), mat([Math.cos(a) * 420, 42, Math.sin(a) * 420], [0, -a, 0]));
+    ringK.add('amber', G.box(4, 4, 4), mat([Math.cos(a) * 462, 0, Math.sin(a) * 462]));
   }
   for (let i = 0; i < 48; i++) {
     const a = (i + 0.5) / 48 * Math.PI * 2;
     ringK.add('dark', G.box(70, 6, 8), mat([Math.cos(a) * 420, 34, Math.sin(a) * 420], [0, -a, 0]));
     if (i % 8 !== 0) ringK.add('window', G.box(40, 2, 22), mat([Math.cos(a) * 420, 34.5, Math.sin(a) * 420], [0, -a + Math.PI / 2, 0]));
   }
-  const ring = ringK.build(M, { uvTile: { hull: 40, dark: 30 } });
+  const ring = ringK.build(M, { uvTile: { hull: 40, dark: 30, hazard: 14, foil: 16 } });
   ring.position.y = 120;
   root.add(ring);
   // solar arrays
@@ -567,14 +675,20 @@ function buildStation(M) {
       const x = side * (200 + j * 150);
       k.add('solar', G.box(130, 2, 220), mat([x, 430, 120]));
       k.add('solar', G.box(130, 2, 220), mat([x, 430, -120]));
-      k.add('dark', G.box(4, 4, 470), mat([x, 432, 0]));
+      k.add('metal', G.box(4, 4, 470), mat([x, 432, 0]));
     }
   }
-  // radiator panels
+  // finned thermal radiator arrays & Kapton propellant tank farms
   for (const a of [0, Math.PI]) {
-    k.add('hull', G.box(4, 180, 260), mat([Math.cos(a) * 160, -110, Math.sin(a) * 160], [0, -a, 0]));
+    radiatorArray(k, [Math.cos(a) * 195, -110, Math.sin(a) * 195], -a + Math.PI / 2, 260, 165, 5);
     k.add('dark', G.box(10, 10, 90), mat([Math.cos(a) * 110, -110, Math.sin(a) * 110], [0, -a + Math.PI / 2, 0]));
   }
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    cryoTankCluster(k, r, [Math.cos(a) * 112, -310, Math.sin(a) * 112], -a, 0.9);
+  }
+  commSpire(k, [64, 345, 64], 150);
+  commSpire(k, [-64, 345, -64], 130);
   // greebles on spine
   for (let i = 0; i < 160; i++) {
     const a = r() * Math.PI * 2, y = -300 + r() * 600;
@@ -609,17 +723,16 @@ function buildStation(M) {
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), yaw = Math.atan2(c, s);
     containers(k, r, [c * 260 - s * 52, -232, s * 260 + c * 52], yaw, 2, 2, 4);
-    k.add('dark', G.box(4, 60, 4), mat([c * 300, -175, s * 300]));
-    k.add('dark', G.box(4, 4, 120), mat([c * 300, -145, s * 300], [0, yaw + Math.PI / 2, 0]));
+    cargoCrane(k, [c * 300, -205, s * 300], yaw + Math.PI / 2, 115);
     arrayLights(k, [c * 110, -202, s * 110], [c * 430, -202, s * 430], 8);
   }
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2 + 0.3;
-    k.add('hull', G.cyl(16, 16, 50, 16), mat([Math.cos(a) * 100, -290, Math.sin(a) * 100]));
-    k.add('dark', G.sphere(16, 12, 8), mat([Math.cos(a) * 100, -265, Math.sin(a) * 100]));
+    k.add('foil', G.cyl(16, 16, 50, 16), mat([Math.cos(a) * 100, -290, Math.sin(a) * 100]));
+    k.add('metal', G.sphere(16, 12, 8), mat([Math.cos(a) * 100, -265, Math.sin(a) * 100]));
   }
   const pods = [0, 1, 2, 3].map((i) => bayPod(k, Math.PI / 4 + i * Math.PI / 2, 478, -230, 220, 110, 340));
-  const body = k.build(M, { uvTile: { hull: 40, dark: 30, window: 60 } });
+  const body = k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } });
   root.add(body);
 
   const beacons = [];
@@ -767,14 +880,19 @@ function buildShipyard(M) {
   dish(k, [-70, -360, 40], 36, Math.PI - 0.5, 0.2);
   for (const side of [1, -1]) {
     for (let x = 300; x <= 1050; x += 250) {
-      k.add('dark', G.box(10, 10, 220), mat([x, 112, side * 120]));
+      k.add('hazard', G.box(12, 10, 220), mat([x, 112, side * 120]));
       k.add('hull', G.rbox(24, 20, 24, 3), mat([x, 100, side * 120 + (x % 500 ? 40 : -50)]));
-      k.add('dark', G.cyl(1.5, 1.5, 60, 6), mat([x, 70, side * 120 + (x % 500 ? 40 : -50)]));
+      k.add('metal', G.cyl(1.8, 1.8, 60, 6), mat([x, 70, side * 120 + (x % 500 ? 40 : -50)]));
+      k.add('amber', G.box(4, 3, 4), mat([x, 40, side * 120 + (x % 500 ? 40 : -50)]));
     }
   }
+  cryoTankCluster(k, r, [-140, -180, -160], 0.4, 1.15);
+  cryoTankCluster(k, r, [-140, -180, 160], -0.4, 1.15);
+  commSpire(k, [0, 460, 80], 170);
+  commSpire(k, [-80, 420, -60], 140);
   containers(k, r, [0, -200, 260], 0, 3, 2, 3);
   const pods = [Math.PI / 2, Math.PI, Math.PI * 1.5].map((a) => bayPod(k, a, 396, -120, 220, 110, 320));
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
   // rotating habitat ring
   const ringK = new Kit();
   ringK.add('hull', G.torus(560, 26, 20, 192), mat([0, 0, 0], [Math.PI / 2, 0, 0]));
@@ -818,27 +936,46 @@ function buildShipyard(M) {
 function buildGate(M) {
   const root = new THREE.Group();
   const k = new Kit();
+  const r = rng(912);
   k.add('hull', G.torus(420, 26, 20, 128), mat());
   k.add('dark', G.torus(450, 10, 8, 128), mat());
   k.add('dark', G.torus(392, 8, 8, 128), mat());
+  // industrial coolant manifold pipes & armored clamping rings around the accelerator torus
+  for (const z of [-40, 40]) k.add('metal', G.torus(412, 4.5, 8, 128), mat([0, 0, z]));
+  for (const z of [-30, 30]) k.add('metal', G.torus(436, 4, 6, 128), mat([0, 0, z]));
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2;
-    k.add('hull', G.rbox(70, 90, 110, 8), mat([Math.cos(a) * 425, Math.sin(a) * 425, 0], [0, 0, a]));
-    k.add('dark', G.box(30, 140, 30), mat([Math.cos(a) * 470, Math.sin(a) * 470, 0], [0, 0, a]));
-    k.add('blue', G.box(6, 30, 116), mat([Math.cos(a) * 382, Math.sin(a) * 382, 0], [0, 0, a]));
+    const c = Math.cos(a), s = Math.sin(a);
+    k.add('hull', G.rbox(70, 90, 110, 8), mat([c * 425, s * 425, 0], [0, 0, a]));
+    k.add('foil', G.box(22, 62, 74), mat([c * 452, s * 452, 0], [0, 0, a]));
+    k.add('dark', G.box(30, 140, 30), mat([c * 470, s * 470, 0], [0, 0, a]));
+    k.add('hazard', G.box(16, 46, 118), mat([c * 396, s * 396, 0], [0, 0, a]));
+    k.add('blue', G.box(6, 30, 116), mat([c * 382, s * 382, 0], [0, 0, a]));
+    // heavy radial stabilizer fins & forward approach pylons
+    k.add('metal', G.box(64, 10, 26), mat([c * 505, s * 505, 0], [0, 0, a]));
+    for (const sz of [-1, 1]) {
+      k.add('dark', G.box(16, 22, 54), mat([c * 425, s * 425, sz * 76], [0, 0, a]));
+      k.add('amber', G.box(4, 4, 4), mat([c * 425, s * 425, sz * 104], [0, 0, a]));
+    }
   }
   for (let i = 0; i < 24; i++) {
     const a = (i + 0.5) / 24 * Math.PI * 2;
     k.add('dark', G.box(8, 60, 50), mat([Math.cos(a) * 448, Math.sin(a) * 448, 0], [0, 0, a]));
-    k.add('light', G.box(4, 4, 4), mat([Math.cos(a) * 452, Math.sin(a) * 452, 30]));
+    k.add('metal', G.cyl(2.6, 2.6, 70, 6), mat([Math.cos(a) * 462, Math.sin(a) * 462, 0], [0, 0, a]));
+    k.add(i % 2 ? 'amber' : 'light', G.box(4, 4, 4), mat([Math.cos(a) * 452, Math.sin(a) * 452, 30]));
   }
-  for (const z of [-30, 30]) k.add('metal' in M ? 'metal' : 'dark', G.torus(436, 4, 6, 128), mat([0, 0, z]));
-  dish(k, [60, -1180, 0], 40, Math.PI, 0);
-  // support truss to control module
-  k.add('dark', G.box(30, 600, 30), mat([0, -760, 0]));
-  k.add('hull', G.rbox(160, 120, 160, 10), mat([0, -1100, 0]));
-  k.add('window', G.box(162, 20, 162), mat([0, -1100, 0]));
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60 } }));
+  dish(k, [90, -1160, 40], 44, Math.PI - 0.3, 0.5);
+  dish(k, [-85, -1140, -35], 32, Math.PI - 0.4, -2.0);
+  // heavy lattice support truss to control bunker
+  truss(k, 'dark', [0, -455, 0], [0, -1040, 0], 44, 75);
+  k.add('hull', G.rbox(168, 124, 168, 10), mat([0, -1100, 0]));
+  k.add('window', G.box(170, 22, 170), mat([0, -1100, 0]));
+  k.add('hazard', G.box(176, 8, 176), mat([0, -1036, 0]));
+  cryoTankCluster(k, r, [120, -1100, 0], 0, 1.0);
+  cryoTankCluster(k, r, [-120, -1100, 0], Math.PI, 1.0);
+  radiatorArray(k, [0, -820, 0], 0, 320, 80, 6);
+  commSpire(k, [64, -1036, 64], 120);
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
   const horizon = new THREE.Mesh(new THREE.CircleGeometry(390, 96), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { uTime: { value: 0 }, uBoost: { value: 0 } },
@@ -886,17 +1023,21 @@ function buildOutpost(M, seed = 77) {
     k.add('rust', G.box(w + 6, h * 0.25, d * 0.7), mat(p.toArray(), rot));
     if (r() < 0.6) k.add('window', G.box(w + 2, 8, d * 0.9), mat([p.x, p.y + h * 0.3, p.z], rot));
     colliders.push({ p, r: Math.max(w, h, d) * 0.55 });
-    // girders sticking out (wreckage)
-    for (let g = 0; g < 4; g++) {
-      k.add('dark', G.box(6, 6, 80 + r() * 160), mat([p.x + (r() - 0.5) * w, p.y + (r() - 0.5) * h, p.z + (r() - 0.5) * d], [r() * 3, r() * 3, r() * 3]));
+    // girders & salvaged pipes sticking out (half-finished pirate wreckage)
+    for (let g = 0; g < 5; g++) {
+      k.add(g % 2 ? 'metal' : 'dark', G.box(6, 6, 80 + r() * 160), mat([p.x + (r() - 0.5) * w, p.y + (r() - 0.5) * h, p.z + (r() - 0.5) * d], [r() * 3, r() * 3, r() * 3]));
     }
+    if (r() < 0.55) k.add('hazard', G.box(w * 0.45, 8, 12), mat([p.x, p.y + h * 0.52, p.z], rot));
+    if (r() < 0.45) k.add('foil', G.sphere(18 + r() * 14, 12, 8), mat([p.x + w * 0.48, p.y, p.z]));
   }
-  // central tower
+  // central tower with exposed scaffolding & jury-rigged dish
   k.add('rust', G.cyl(50, 70, 500, 12), mat([0, 0, 0]));
   k.add('dark', G.cyl(120, 120, 20, 12), mat([0, 200, 0]));
-  k.add('dark', G.cyl(4, 4, 300, 6), mat([0, 400, 0]));
+  k.add('hazard', G.torus(121, 3.5, 6, 16), mat([0, 211, 0], [Math.PI / 2, 0, 0]));
+  truss(k, 'rust', [0, 210, 0], [18, 490, -12], 24, 65);
+  dish(k, [-80, 240, 60], 36, -0.5, 2.0);
   colliders.push({ p: new THREE.Vector3(0, 0, 0), r: 80 }, { p: new THREE.Vector3(0, 200, 0), r: 120 }, { p: new THREE.Vector3(0, -200, 0), r: 80 });
-  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60 } }));
+  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hazard: 14, foil: 16 } }));
   const beacons = [];
   for (let i = 0; i < 6; i++) {
     const s = beaconSprite(0xff2010, 60);
@@ -922,9 +1063,20 @@ function beaconAdder(root, beacons) {
 function landingPad(k, x, z, R, key = 'hull') {
   k.add('dark', G.cyl(R + 8, R + 12, 14, 32), mat([x, -2, z]));
   k.add(key, G.cyl(R, R, 4, 32), mat([x, 6, z]));
-  k.add('light', G.torus(R * 0.82, 0.9, 4, 48), mat([x, 8.2, z], [Math.PI / 2, 0, 0]));
+  k.add('hazard', G.torus(R * 0.96, 2.2, 4, 32), mat([x, 8.1, z], [Math.PI / 2, 0, 0]));
+  k.add('amber', G.torus(R * 0.82, 0.9, 4, 48), mat([x, 8.2, z], [Math.PI / 2, 0, 0]));
   k.add('hangar', G.box(R * 0.9, 0.4, 3), mat([x, 8.3, z]));
   k.add('hangar', G.box(3, 0.4, R * 0.9), mat([x, 8.3, z]));
+  // 4 perimeter floodlight stanchions + umbilical fuel tower
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const px = x + Math.cos(a) * (R + 7), pz = z + Math.sin(a) * (R + 7);
+    k.add('metal', G.cyl(1.4, 1.8, 22, 6), mat([px, 16, pz]));
+    k.add('dark', G.box(6, 3, 4), mat([px, 27, pz], [0.35, -a + Math.PI / 2, 0]));
+    k.add('amber', G.box(4.5, 1.6, 1.5), mat([px - Math.cos(a) * 2, 26, pz - Math.sin(a) * 2], [0.35, -a + Math.PI / 2, 0]));
+  }
+  k.add('dark', G.box(8, 26, 8), mat([x + R + 12, 18, z]));
+  k.add('foil', G.cyl(4.5, 4.5, 18, 10), mat([x + R + 22, 14, z]));
 }
 function buildSpaceport(M, style, seed) {
   const root = new THREE.Group();
@@ -1037,7 +1189,11 @@ function buildSpaceport(M, style, seed) {
   const col = pirate ? 0xff5020 : style === 'company' ? 0xffc040 : 0x9fd0ff;
   for (let i = 0; i < 8; i++) addBeacon(new THREE.Vector3(0, 220 + i * 170, 0), col, 34 + i * 6, -i * 0.1, 0.9);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; addBeacon(new THREE.Vector3(Math.cos(a) * 96, 12, Math.sin(a) * 96), pirate ? 0xff3010 : 0xffe0a0, 16, i / 8, 1.2); }
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, rust: 30, window: 60 } }));
+  // tactile port infrastructure: fuel tank farm, cargo crane & telemetry spire
+  cryoTankCluster(k, r, [-240, 18, -220], 0.5, 0.95);
+  cargoCrane(k, [160, 2, -210], 0.8, 110);
+  commSpire(k, [tx + 38, 8, tz - 34], 130);
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, rust: 30, window: 60, hazard: 14, foil: 16 } }));
   root.userData = { beacons };
   const bays = [{ pos: new THREE.Vector3(0, 9, 0), dir: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(0, 0, 1), depth: 0, h: 0, pad: true },
     ...side.map(([x, z]) => ({ pos: new THREE.Vector3(x, 9, z), dir: new THREE.Vector3(0, 1, 0), fwd: new THREE.Vector3(-x, 0, -z).normalize(), depth: 0, h: 0, pad: true }))];
@@ -1065,13 +1221,17 @@ function buildHabitat(M, seed) {
   ribbedSection(k, 46, 150, 280, 20, 0.15);
   dish(k, [60, 470, 0], 40, -0.5, 1.2);
   dish(k, [-50, -470, 30], 30, Math.PI - 0.6, 0.4);
+  commSpire(k, [-50, 460, -40], 140);
+  cryoTankCluster(k, r, [96, -210, 0], 0, 0.95);
+  cryoTankCluster(k, r, [-96, -210, 0], Math.PI, 0.95);
+  radiatorArray(k, [0, -100, 150], 0, 210, 90, 4);
   for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; containers(k, r, [Math.cos(a) * 80, 40 + i * 30, Math.sin(a) * 80], -a, 1, 2, 2); }
   const pods = [0, 1, 2].map((i) => bayPod(k, i * Math.PI * 2 / 3 + 0.3, 150, -330, 200, 100, 300));
   for (let i = 0; i < 3; i++) {
     const a = i * Math.PI * 2 / 3 + 0.3;
     k.add('hull', G.rbox(70, 50, 70, 6), mat([Math.cos(a) * 115, -330, Math.sin(a) * 115], [0, Math.atan2(Math.cos(a), Math.sin(a)), 0]));
   }
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
   const ringK = new Kit();
   for (const y of [120, 300]) {
     ringK.add('hull', G.torus(520, 36, 16, 96), mat([0, y, 0], [Math.PI / 2, 0, 0]));
@@ -1133,9 +1293,14 @@ function buildTower(M, seed) {
   k.add('gold', G.cyl(174, 174, 4, 8), mat([0, 578, 0]));
   dish(k, [70, topY + 150, 0], 30, -0.6, 1.4);
   dish(k, [-60, topY + 110, 40], 22, -0.8, -1.8);
-  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + 0.5 + Math.PI / 3; containers(k, r, [Math.cos(a) * 200, 80, Math.sin(a) * 200], -a, 2, 2, 2); }
+  commSpire(k, [0, topY + 140, 55], 150);
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI * 2 / 3 + 0.5 + Math.PI / 3;
+    containers(k, r, [Math.cos(a) * 200, 80, Math.sin(a) * 200], -a, 2, 2, 2);
+    cargoCrane(k, [Math.cos(a) * 165, 68, Math.sin(a) * 165], -a, 95);
+  }
   const pods = [0, 1, 2].map((i) => bayPod(k, i * Math.PI * 2 / 3 + 0.5, 190, -60, 200, 100, 300));
-  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60 } }));
+  root.add(k.build(M, { uvTile: { hull: 40, dark: 30, window: 60, hazard: 14, foil: 16 } }));
   const beacons = [];
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(0, topY + 410, 0), 0xffc040, 90, 0, 0.6);
@@ -1179,9 +1344,12 @@ function buildDen(M, seed) {
   }
   containers(k, r, [0, 380, 220], 0.4, 3, 2, 2);
   containers(k, r, [-200, 260, -160], 1.9, 2, 3, 2);
+  cryoTankCluster(k, r, [210, 220, -120], 0.9, 0.95);
+  cargoCrane(k, [-140, 330, 170], 2.2, 110);
+  truss(k, 'rust', [0, 350, 0], [10, 560, 30], 26, 55);
   dish(k, [-120, 470, 60], 50, -0.4, 2.2);
   const pods = [0, 1, 2].map((i) => bayPod(k, i * Math.PI * 2 / 3, 280, -60, 200, 100, 300));
-  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hull: 40 } }));
+  root.add(k.build(M, { uvTile: { dark: 30, rust: 30, window: 60, hull: 40, hazard: 14, foil: 16 } }));
   const beacons = [];
   const addBeacon = beaconAdder(root, beacons);
   addBeacon(new THREE.Vector3(10, 835, 30), 0xff2010, 90, 0, 0.7);
@@ -1229,10 +1397,10 @@ function makeAsteroidGeometries(count, detail) {
   return geos;
 }
 
-function buildAsteroidField(center, env, count, spread, seed, tint) {
+function buildAsteroidField(center, env, count, spread, seed, tint, SM = null) {
   const r = rng(seed);
   const maps = rockMaps(seed, 512, tint);
-  const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.92, metalness: 0.05, envMap: env, envMapIntensity: 0.25 });
+  const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, normalScale: new THREE.Vector2(1.75, 1.75), roughness: 0.94, metalness: 0.12, envMap: env, envMapIntensity: 0.32 });
   material.userData.ownMaps = true;
   const { hi, lo } = sharedRockGeos();
   const per = Math.ceil(count / hi.length);
@@ -1280,7 +1448,26 @@ function buildAsteroidField(center, env, count, spread, seed, tint) {
     for (const s of meshes) { s.hi.instanceMatrix.needsUpdate = true; s.lo.instanceMatrix.needsUpdate = true; }
   };
   update(0, null);
-  return { group, rocks, update };
+  // industrial mining/navigation marker buoys along the belt perimeter
+  const beacons = [];
+  if (SM) {
+    const bk = new Kit();
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2 + seed * 0.37;
+      const bx = center.x + Math.cos(a) * 1450, by = center.y + (r() - 0.5) * 420, bz = center.z + Math.sin(a) * 1450;
+      bk.add('dark', G.cyl(10, 12, 36, 8), mat([bx, by, bz]));
+      bk.add('hazard', G.cyl(11.5, 11.5, 8, 8), mat([bx, by + 10, bz]));
+      bk.add('foil', G.box(16, 14, 16), mat([bx, by - 22, bz]));
+      bk.add('metal', G.cyl(1.4, 2.2, 70, 6), mat([bx, by + 50, bz]));
+      bk.add('solar', G.box(46, 1.5, 14), mat([bx, by + 4, bz], [0.25, a, 0]));
+      const s = beaconSprite(0xffaa30, 52);
+      s.position.set(bx, by + 88, bz);
+      group.add(s);
+      beacons.push({ s, phase: i * 0.25, rate: 0.9, base: 52 });
+    }
+    group.add(bk.build(SM, { uvTile: { dark: 20, hazard: 10, foil: 10 } }));
+  }
+  return { group, rocks, update, beacons };
 }
 
 // ---------------------------------------------------------------- dust
@@ -1395,8 +1582,8 @@ export function buildWorld(renderer, scene, skySize = 512) {
   scene.add(new THREE.AmbientLight(0x2a3040, 0.08));
 
   const SM = stationMaterials(env);
-  const rustMaps = hullMaps({ seed: 31, base: [92, 62, 48], accent: [150, 40, 25], accentChance: 0.08, darkChance: 0.25, wear: 1.0 });
-  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, roughnessMap: rustMaps.roughnessMap, metalness: 0.6, roughness: 0.75, envMap: env, envMapIntensity: 0.4 }), rustMaps);
+  const rustMaps = hullMaps({ seed: 31, base: [88, 56, 42], accent: [150, 42, 24], accentChance: 0.09, darkChance: 0.25, wear: 1.0, rust: 0.92, normalStrength: 3.2 });
+  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, roughnessMap: rustMaps.roughnessMap, metalness: 0.62, roughness: 0.78, envMap: env, envMapIntensity: 0.42 }), rustMaps);
   const keepMats = new Set(Object.values(SM));
 
   const dust = makeDust();
@@ -1495,10 +1682,11 @@ export function buildWorld(renderer, scene, skySize = 512) {
     // planets hosting surface ports stop spinning so the port stays put on the terrain
     for (const [i, m] of planetMeshes.entries()) if (noSpin.has(i) && def.planets[i].type !== 'gas') { const k = spinners.findIndex((x) => x.o === m); if (k >= 0) spinners.splice(k, 1); }
     def.belts.forEach((B, i) => {
-      const f = buildAsteroidField(B.pos, env, B.count, B.spread, B.seed, B.tint);
+      const f = buildAsteroidField(B.pos, env, B.count, B.spread, B.seed, B.tint, SM);
       sys.add(f.group);
       fields.push({ f, pos: B.pos });
       rocks.push(...f.rocks);
+      if (f.beacons?.length) beaconSets.push(f.beacons);
       LOCATIONS.push({ id: `belt-${i}`, name: B.name, type: 'Asteroid Belt', pos: B.pos, arrive: 1500, icon: 'belt', isBelt: true });
     });
     def.outposts.forEach((O, i) => {
