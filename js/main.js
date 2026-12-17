@@ -1089,7 +1089,7 @@ function tryDock() {
 
 // ---------------------------------------------------------------- docking / undocking / jump cinematics
 const cine = { mode: null, t: 0, dur: 1, path: null, bay: null, gate: null, to: null, from: null, warpFx: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), ext: new THREE.Vector3(), q0: new THREE.Quaternion(), c0: new THREE.Vector3(), cq0: new THREE.Quaternion(), prev: new THREE.Vector3(), ending: false, crossed: false };
-const _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4(), _ct = new THREE.Vector3();
+const _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4(), _ct = new THREE.Vector3(), _pq = new THREE.Quaternion();
 function bayWorld(dock, i) {
   const st = dock.root, b = dock.bays[i];
   const w = { pos: b.pos.clone().applyQuaternion(st.quaternion).add(st.position), dir: b.dir.clone().applyQuaternion(st.quaternion).normalize(), depth: b.depth, h: b.h, pad: !!b.pad };
@@ -1185,12 +1185,22 @@ function cineStep(dt) {
     _cm.lookAt(aim, ORIGIN, B.dir);
   } else _cm.lookAt(cine.mode === 'undocking' ? _v3.copy(B.dir).lerp(tan, 0.5).normalize() : tan, ORIGIN, Y);
   _cq.setFromRotationMatrix(_cm);
+  _pq.copy(p.obj.quaternion);
   p.obj.quaternion.copy(cineIn(cine.mode) ? cine.q0.clone().slerp(_cq, Math.min(1, u * 3.5)) : _cq);
   if (dt > 0) p.vel.copy(p.obj.position).sub(cine.prev).divideScalar(dt);
   cine.prev.copy(p.obj.position);
   p.throttle = cine.mode === 'docking' ? 0.35 * (1 - u) + 0.05 : cine.mode === 'jumpout' ? 0.4 + 0.6 * u : cine.mode === 'jumpin' ? 1 - 0.5 * u : 0.2 + 0.6 * u;
   G.boosting = cine.mode === 'jumpout' && u > 0.45;
-  playerAngVel.set(0, 0, 0);
+  if (cine.mode === 'docking' && dt > 0.001) {
+    _pq.invert().multiply(p.obj.quaternion);
+    if (_pq.w < 0) _pq.set(-_pq.x, -_pq.y, -_pq.z, -_pq.w);
+    const inv = 2 / dt;
+    playerAngVel.set(
+      THREE.MathUtils.clamp(_pq.x * inv, -1.2, 1.2),
+      THREE.MathUtils.clamp(_pq.y * inv, -1.2, 1.2),
+      THREE.MathUtils.clamp(_pq.z * inv, -1.2, 1.2)
+    );
+  } else playerAngVel.set(0, 0, 0);
   // camera: a fixed external camera that pans to keep the ship in frame
   const dz = _ct.copy(p.obj.position).sub(B.pos).dot(B.dir);
   cine.cam.copy(cine.ext);
@@ -1227,7 +1237,7 @@ function cineStep(dt) {
   if (u >= 1) endCine();
 }
 function cineCamera() {
-  if (!cine.mode) return;
+  if (!cine.mode || cine.mode === 'docking') return;
   const u = cine.t / cine.dur;
   const w = cineIn(cine.mode) ? THREE.MathUtils.smoothstep(u, 0, 0.22) : 1 - THREE.MathUtils.smoothstep(u, 0.72, 1);
   _m.lookAt(cine.cam, cine.look, cine.bay?.pad ? cine.bay.dir : Y);
@@ -1968,6 +1978,7 @@ canvas.addEventListener('wheel', (ev) => { if (G.state === 'docked') { ev.preven
 
 function enterDocked() {
   G.state = 'docked';
+  setBridge(false);
   G.autoRoute = null;
   const p = G.player;
   p.shield = p.maxShield; p.cap = p.maxCap;
@@ -2234,7 +2245,9 @@ function setBridge(on) {
 }
 function updateCamera(dt) {
   const p = G.player;
-  setBridge(G.camMode === 1 && (G.state === 'flying' || G.state === 'dead') && p.alive && !cine.mode);
+  const dockingPov = (cine.mode === 'docking' || G.state === 'docking') && p.alive;
+  const inBridge = dockingPov || (G.camMode === 1 && (G.state === 'flying' || G.state === 'dead') && p.alive && !cine.mode);
+  setBridge(inBridge);
   if (!bridgeOn && cockpitHover) clearCockpitHover();
   if (bridgeOn) {
     const canDock = !!LOCATIONS.find((l) => l.dock && l.pos.distanceTo(p.obj.position) < l.arrive + 1200);
@@ -2247,17 +2260,17 @@ function updateCamera(dt) {
     });
   }
   const warpI = G.warp && G.warp.phase === 'warp' ? Math.min(1, G.warp.speed / 20000) : 0;
-  if (G.camMode === 1) camQuat.copy(p.obj.quaternion);
+  if (inBridge) camQuat.copy(p.obj.quaternion);
   else camQuat.slerp(p.obj.quaternion, 1 - Math.exp(-dt * (G.warp ? 3 : 5.5)));
   if (!G.freeLook) G.look.multiplyScalar(Math.exp(-dt * 5));
   const lookQ = _q.setFromEuler(_e.set(G.look.y, G.look.x, 0, 'YXZ'));
   const q = _q2.copy(camQuat).multiply(lookQ);
   let off;
   const cs = Math.max(0.7, p.ship.radius / 19);
-  if (G.camMode === 0) off = _v.set(0, 8.5 * cs, -40 * cs);
-  else if (G.camMode === 2) off = _v.set(0, 32 * cs, -125 * cs);
-  else off = _v.copy(p.ship.cockpit);
-  if (G.camMode === 1) {
+  if (inBridge) off = _v.copy(p.ship.cockpit);
+  else if (G.camMode === 0) off = _v.set(0, 8.5 * cs, -40 * cs);
+  else off = _v.set(0, 32 * cs, -125 * cs);
+  if (inBridge) {
     camPos.copy(off).applyQuaternion(p.obj.quaternion).add(p.obj.position);
     camera.quaternion.copy(q).multiply(FLIP);
     // free look turns the head, not the bridge
@@ -2272,7 +2285,7 @@ function updateCamera(dt) {
   }
   camera.position.copy(camPos);
   if (G.shake > 0.001) {
-    const s = G.shake * G.shake * (G.camMode === 1 ? 0.25 : 0.6);
+    const s = G.shake * G.shake * (inBridge ? 0.25 : 0.6);
     camera.position.add(_v.set((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
     camera.rotateZ((Math.random() - 0.5) * s * 0.02);
     G.shake *= Math.exp(-dt * 5);
