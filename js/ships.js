@@ -20,19 +20,19 @@ export function livery(name, env) {
   const key = PAINT ? `${name}|${PAINT.join('|')}` : name;
   if (liveryCache[key]) return liveryCache[key];
   const L0 = {
-    player: { base: [214, 216, 218], accent: [228, 106, 22], second: [36, 38, 42], eng: [0.55, 0.75, 1.0], labels: ['UNS', 'VALKYRIE', 'FA-31', 'NO STEP', 'RCS', '0731', 'DANGER'], seed: 3, wear: 0.35, stripes: [0.3, 0.05, 0.035, 0.008] },
-    pirate: { base: [74, 76, 80], accent: [168, 28, 22], second: [24, 24, 26], eng: [1.0, 0.45, 0.2], labels: ['XX', 'KILL', 'CR-9', '666', 'RCS'], seed: 9, wear: 0.85, rust: 0.9, stripes: [0.1, 0.06, 0, 0] },
-    cruiser: { base: [96, 84, 74], accent: [176, 34, 26], second: [30, 28, 28], eng: [1.0, 0.4, 0.18], labels: ['CORSAIR', 'BAY', 'C-01', 'HAZARD'], seed: 13, wear: 1.0, rust: 1.0, stripes: [-0.2, 0.07, 0, 0] },
-    hauler: { base: [190, 176, 120], accent: [60, 90, 140], second: [50, 52, 56], eng: [0.6, 0.8, 1.0], labels: ['KALTOS LOG.', 'CARGO', 'H-220', 'HEAVY'], seed: 17, wear: 0.6, stripes: [0, 0.08, 0, 0.01] },
-    kestrel: { base: [62, 64, 68], accent: [40, 190, 210], second: [22, 22, 24], eng: [0.6, 0.85, 1.0], labels: ['KESTREL', 'K-7', 'NO STEP', 'RCS', '0117'], seed: 41, wear: 0.3, stripes: [0.45, 0.03, 0.02, 0.006] },
-    warden: { base: [124, 126, 120], accent: [226, 178, 32], second: [40, 42, 44], eng: [0.5, 0.7, 1.0], labels: ['WARDEN', 'DD-4', 'HAZARD', '0442', 'RCS'], seed: 51, wear: 0.5, stripes: [0.2, 0.06, 0, 0.01] },
-    paladin: { base: [222, 224, 228], accent: [40, 84, 170], second: [52, 56, 64], eng: [0.55, 0.8, 1.0], labels: ['PALADIN', 'BC-1', 'HELION YARDS', 'DANGER', 'VENT'], seed: 61, wear: 0.2, stripes: [0.35, 0.05, 0.03, 0.008] },
-    mantis: { base: [104, 112, 92], accent: [212, 74, 36], second: [34, 36, 32], eng: [1.0, 0.7, 0.35], labels: ['MANTIS', 'GS-9', 'NO STEP', 'HAZARD', '0912'], seed: 81, wear: 0.55, stripes: [0.25, 0.05, 0.03, 0] },
-    corvid: { base: [38, 40, 46], accent: [150, 50, 210], second: [18, 18, 22], eng: [0.85, 0.55, 1.0], labels: ['CORVID', 'X-2', 'RCS', '0023'], seed: 91, wear: 0.15, stripes: [0.5, 0.03, 0.015, 0] },
-    bastion: { base: [118, 122, 128], accent: [198, 60, 32], second: [42, 44, 48], eng: [0.55, 0.75, 1.0], labels: ['BASTION', 'CA-6', 'HELION YARDS', 'DANGER', 'BAY 2'], seed: 101, wear: 0.45, stripes: [0.15, 0.07, 0, 0.012] },
-    hornet: { base: [178, 182, 186], accent: [222, 178, 30], second: [30, 32, 36], eng: [0.6, 0.8, 1.0], labels: ['HORNET', 'F-3', 'RCS', 'NO STEP', '0303'], seed: 111, wear: 0.4, stripes: [0.4, 0.05, 0.03, 0.008] },
-    wisp: { base: [204, 208, 212], accent: [56, 168, 92], second: [40, 44, 48], eng: [0.6, 0.9, 1.0], labels: ['WISP', 'SCOUT', 'PF-2', 'SENSOR', 'RCS'], seed: 121, wear: 0.25, stripes: [0.3, 0.04, 0.025, 0] },
-    mule: { base: [176, 150, 96], accent: [40, 70, 120], second: [52, 50, 48], eng: [1.0, 0.75, 0.45], labels: ['MULE', 'CARGO', 'LF-40', 'HEAVY', 'NO STEP'], seed: 131, wear: 0.75, stripes: [0, 0.07, 0, 0.01] },
+    player: { base: [150, 154, 158], accent: [154, 86, 46], second: [38, 41, 46], eng: [0.58, 0.74, 0.94], labels: ['UNS', 'VALKYRIE', 'FA-31', 'NO STEP', 'RCS', '0731', 'DANGER'], seed: 3, wear: 0.42, stripes: [0.3, 0.045, 0.028, 0.006] },
+    pirate: { base: [68, 66, 64], accent: [126, 48, 40], second: [26, 26, 28], eng: [0.95, 0.48, 0.24], labels: ['XX', 'KILL', 'CR-9', '666', 'RCS'], seed: 9, wear: 0.85, rust: 0.9, stripes: [0.1, 0.055, 0, 0] },
+    cruiser: { base: [84, 76, 70], accent: [130, 48, 40], second: [30, 28, 28], eng: [0.95, 0.44, 0.22], labels: ['CORSAIR', 'BAY', 'C-01', 'HAZARD'], seed: 13, wear: 1.0, rust: 1.0, stripes: [-0.2, 0.06, 0, 0] },
+    hauler: { base: [132, 124, 102], accent: [58, 74, 94], second: [46, 48, 52], eng: [0.62, 0.76, 0.92], labels: ['KALTOS LOG.', 'CARGO', 'H-220', 'HEAVY'], seed: 17, wear: 0.65, stripes: [0, 0.065, 0, 0.008] },
+    kestrel: { base: [70, 74, 80], accent: [68, 114, 124], second: [26, 28, 32], eng: [0.6, 0.8, 0.95], labels: ['KESTREL', 'K-7', 'NO STEP', 'RCS', '0117'], seed: 41, wear: 0.35, stripes: [0.45, 0.028, 0.018, 0.005] },
+    warden: { base: [104, 108, 112], accent: [152, 126, 56], second: [38, 40, 44], eng: [0.55, 0.72, 0.92], labels: ['WARDEN', 'DD-4', 'HAZARD', '0442', 'RCS'], seed: 51, wear: 0.55, stripes: [0.2, 0.05, 0, 0.008] },
+    paladin: { base: [158, 162, 166], accent: [56, 78, 116], second: [46, 50, 56], eng: [0.58, 0.76, 0.94], labels: ['PALADIN', 'BC-1', 'HELION YARDS', 'DANGER', 'VENT'], seed: 61, wear: 0.25, stripes: [0.35, 0.045, 0.025, 0.006] },
+    mantis: { base: [86, 92, 80], accent: [142, 76, 46], second: [34, 36, 34], eng: [0.92, 0.68, 0.38], labels: ['MANTIS', 'GS-9', 'NO STEP', 'HAZARD', '0912'], seed: 81, wear: 0.55, stripes: [0.25, 0.045, 0.025, 0] },
+    corvid: { base: [44, 47, 53], accent: [84, 78, 104], second: [20, 22, 26], eng: [0.72, 0.66, 0.92], labels: ['CORVID', 'X-2', 'RCS', '0023'], seed: 91, wear: 0.2, stripes: [0.5, 0.025, 0.014, 0] },
+    bastion: { base: [94, 98, 104], accent: [134, 62, 48], second: [38, 40, 44], eng: [0.58, 0.74, 0.92], labels: ['BASTION', 'CA-6', 'HELION YARDS', 'DANGER', 'BAY 2'], seed: 101, wear: 0.5, stripes: [0.15, 0.055, 0, 0.009] },
+    hornet: { base: [136, 140, 144], accent: [156, 130, 52], second: [32, 34, 38], eng: [0.6, 0.76, 0.94], labels: ['HORNET', 'F-3', 'RCS', 'NO STEP', '0303'], seed: 111, wear: 0.45, stripes: [0.4, 0.045, 0.025, 0.006] },
+    wisp: { base: [148, 152, 156], accent: [68, 114, 86], second: [40, 44, 48], eng: [0.6, 0.82, 0.94], labels: ['WISP', 'SCOUT', 'PF-2', 'SENSOR', 'RCS'], seed: 121, wear: 0.3, stripes: [0.3, 0.035, 0.02, 0] },
+    mule: { base: [128, 118, 96], accent: [54, 68, 86], second: [46, 46, 46], eng: [0.92, 0.72, 0.44], labels: ['MULE', 'CARGO', 'LF-40', 'HEAVY', 'NO STEP'], seed: 131, wear: 0.75, stripes: [0, 0.06, 0, 0.008] },
     atlas: { base: [196, 122, 40], accent: [60, 64, 70], second: [44, 44, 46], eng: [0.9, 0.75, 0.5], labels: ['ATLAS', 'BULK', 'AT-900', 'HAZARD', 'CARGO'], seed: 141, wear: 0.7, stripes: [0.6, 0.05, 0, 0.01] },
     aurora: { base: [236, 236, 232], accent: [30, 120, 190], second: [70, 74, 80], eng: [0.55, 0.8, 1.0], labels: ['AURORA', 'STARLINES', 'DECK 4', 'EXIT'], seed: 151, wear: 0.08, stripes: [0.5, 0.06, 0, 0.012] },
     sabre: { base: [96, 104, 112], accent: [200, 40, 40], second: [32, 34, 38], eng: [0.55, 0.75, 1.0], labels: ['SABRE', 'CL-3', 'DANGER', 'RCS'], seed: 161, wear: 0.4, stripes: [0.35, 0.04, 0.025, 0.008] },
@@ -41,7 +41,7 @@ export function livery(name, env) {
     cutlass: { base: [88, 82, 74], accent: [214, 160, 30], second: [26, 24, 22], eng: [1.0, 0.5, 0.22], labels: ['CUTLASS', 'XX', 'SCRAP', '13', 'NO STEP'], seed: 191, wear: 1.0, rust: 1.0, stripes: [0.2, 0.06, 0, 0] },
     reaver: { base: [40, 40, 42], accent: [190, 24, 20], second: [16, 16, 18], eng: [1.0, 0.36, 0.16], labels: ['REAVER', 'BLOOD', 'R-66', 'RAM', 'HAZARD'], seed: 201, wear: 0.9, rust: 0.7, stripes: [0.3, 0.05, 0.04, 0] },
     ravager: { base: [70, 62, 56], accent: [150, 120, 96], second: [22, 20, 20], eng: [1.0, 0.32, 0.14], labels: ['RAVAGER', 'WARLORD', 'CLAN', 'KILL', 'HAZARD', '0666'], seed: 211, wear: 1.0, rust: 0.9, stripes: [0, 0.08, 0, 0] },
-    combine: { base: [62, 64, 68], accent: [206, 168, 38], second: [26, 26, 28], eng: [1.0, 0.82, 0.42], labels: ['VANTA', 'COMBINE', 'PROPERTY OF VANTA', 'ASSET 00417', 'COMPLY', 'UNIT'], seed: 221, wear: 0.12, stripes: [0, 0, 0, 0] },
+    combine: { base: [58, 62, 66], accent: [148, 124, 52], second: [26, 26, 28], eng: [0.92, 0.76, 0.44], labels: ['VANTA', 'COMBINE', 'PROPERTY OF VANTA', 'ASSET 00417', 'COMPLY', 'UNIT'], seed: 221, wear: 0.2, stripes: [0, 0, 0, 0] },
     talon: { base: [86, 92, 102], accent: [236, 130, 24], second: [26, 28, 32], eng: [0.6, 0.8, 1.0], labels: ['TALON', 'SF-5', 'NO STEP', 'RCS', '0505'], seed: 231, wear: 0.3, stripes: [0.35, 0.04, 0.025, 0.007] },
     courier: { base: [226, 222, 210], accent: [196, 40, 44], second: [54, 56, 60], eng: [0.6, 0.85, 1.0], labels: ['COURIER', 'EXPRESS', 'PR-12', 'PRIORITY', 'RCS'], seed: 241, wear: 0.2, stripes: [0.4, 0.05, 0.03, 0.008] },
     vanguard: { base: [104, 110, 100], accent: [228, 228, 222], second: [36, 38, 36], eng: [0.5, 0.72, 1.0], labels: ['VANGUARD', 'FF-8', 'HELION YARDS', 'HAZARD', 'RCS'], seed: 251, wear: 0.45, stripes: [0.2, 0.06, 0, 0.01] },
@@ -131,7 +131,7 @@ export function livery(name, env) {
     hive: { base: [88, 98, 92], accent: [220, 170, 40], second: [32, 36, 34], pin: [230, 230, 220], eng: [0.55, 0.8, 1.0], labels: ['HIVE', 'CV-4', 'HELION NAVY', 'DRONE BAY'], seed: 831, wear: 0.3, stripes: [0.35, 0.05, 0.03, 0.006] },
     barnacle: { base: [96, 104, 96], accent: [200, 130, 40], second: [40, 40, 36], eng: [1.0, 0.5, 0.2], labels: ['BARNACLE', 'XX', 'SALVAGE', 'STAY OFF'], seed: 841, wear: 1.0, rust: 0.8, stripes: [0.3, 0.07, 0.04, 0] },
     furnace: { base: [66, 60, 58], accent: [230, 110, 30], second: [26, 24, 24], eng: [1.0, 0.45, 0.15], labels: ['FURNACE', 'XX', 'HOT', 'NO SHIELDING'], seed: 851, wear: 0.9, rust: 0.6, stripes: [0.3, 0.07, 0.04, 0] },
-    navy: { base: [72, 84, 98], accent: [230, 232, 236], second: [28, 32, 38], eng: [0.5, 0.8, 1.0], labels: ['HELION', 'NAVY', 'HN-12', 'RCS'], seed: 71, wear: 0.35, stripes: [0.3, 0.04, 0.02, 0.008] },
+    navy: { base: [74, 82, 92], accent: [164, 168, 174], second: [30, 34, 38], eng: [0.55, 0.76, 0.94], labels: ['HELION', 'NAVY', 'HN-12', 'RCS'], seed: 71, wear: 0.4, stripes: [0.3, 0.038, 0.018, 0.006] },
   }[name];
   const L = PAINT ? { ...L0, base: PAINT[0], accent: PAINT[1], second: PAINT[2] } : L0;
   // one paint colour per material; colour accents come from the painted stripes and trim parts, not random panels
@@ -141,19 +141,19 @@ export function livery(name, env) {
   const stripe = { s: L.stripes, color: L.accent, pin: L.pin || L.second };
   const engColor = new THREE.Color(L.eng[0], L.eng[1], L.eng[2]);
   const M = {
-    hull: untile(new THREE.MeshStandardMaterial({ map: h.map, normalMap: h.normalMap, roughnessMap: h.roughnessMap, metalness: 0.22, roughness: 0.76, envMap: env, envMapIntensity: 0.38 }), h, stripe),
-    accent: untile(new THREE.MeshStandardMaterial({ map: a.map, normalMap: a.normalMap, roughnessMap: a.roughnessMap, metalness: 0.18, roughness: 0.74, envMap: env, envMapIntensity: 0.38 }), a),
-    dark: untile(new THREE.MeshStandardMaterial({ map: d.map, normalMap: d.normalMap, roughnessMap: d.roughnessMap, metalness: 0.5, roughness: 0.7, envMap: env, envMapIntensity: 0.4 }), d),
-    metal: new THREE.MeshStandardMaterial({ color: 0x8a8d92, metalness: 0.72, roughness: 0.52, envMap: env, envMapIntensity: 0.5 }),
-    gun: new THREE.MeshStandardMaterial({ color: 0x2c2e31, metalness: 0.65, roughness: 0.58, envMap: env, envMapIntensity: 0.42 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x0a0e12, metalness: 0.1, roughness: 0.12, clearcoat: 0.55, clearcoatRoughness: 0.12, envMap: env, envMapIntensity: 0.72, emissive: new THREE.Color(0.012, 0.016, 0.02), transparent: true, opacity: 0.62 }),
+    hull: untile(new THREE.MeshStandardMaterial({ map: h.map, normalMap: h.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: h.roughnessMap, metalness: 0.14, roughness: 0.88, envMap: env, envMapIntensity: 0.15 }), h, stripe),
+    accent: untile(new THREE.MeshStandardMaterial({ map: a.map, normalMap: a.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: a.roughnessMap, metalness: 0.12, roughness: 0.86, envMap: env, envMapIntensity: 0.15 }), a),
+    dark: untile(new THREE.MeshStandardMaterial({ map: d.map, normalMap: d.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: d.roughnessMap, metalness: 0.34, roughness: 0.82, envMap: env, envMapIntensity: 0.18 }), d),
+    metal: new THREE.MeshStandardMaterial({ color: 0x7a7e84, metalness: 0.52, roughness: 0.68, envMap: env, envMapIntensity: 0.22 }),
+    gun: new THREE.MeshStandardMaterial({ color: 0x2c2e32, metalness: 0.46, roughness: 0.72, envMap: env, envMapIntensity: 0.18 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x0a0e12, metalness: 0.08, roughness: 0.22, clearcoat: 0.28, clearcoatRoughness: 0.22, envMap: env, envMapIntensity: 0.3, emissive: new THREE.Color(0.01, 0.013, 0.016), transparent: true, opacity: 0.68 }),
     nozzle: nozzleMaterial(env, engColor),
-    engine: new THREE.MeshBasicMaterial({ color: engColor.clone().multiplyScalar(2.6), map: coreTex() }),
-    light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5) }),
-    coil: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 1.4, 4) }),
-    plasma: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 4.5, 2.4) }),
-    amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 2.2, 0.4) }),
-    window: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 1.5) }),
+    engine: new THREE.MeshBasicMaterial({ color: engColor.clone().multiplyScalar(2.0), map: coreTex() }),
+    light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.25, 2.3) }),
+    coil: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.45, 1.0, 2.2) }),
+    plasma: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 2.6, 1.5) }),
+    amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.3, 1.25, 0.32) }),
+    window: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.38, 1.08) }),
     engColor,
   };
   for (const k of ['engine', 'light', 'coil', 'plasma', 'amber', 'window']) M[k].userData.noShadow = true;
@@ -179,7 +179,7 @@ const coreTex = () => (coreTexture ||= engineCoreTexture());
 
 // Bell nozzles glow from the throat outwards on their inner wall; lathe profiles put the throat at uv.y = 1.
 function nozzleMaterial(env, engColor) {
-  const m = new THREE.MeshStandardMaterial({ color: 0x4a4540, metalness: 0.68, roughness: 0.56, envMap: env, envMapIntensity: 0.42, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ color: 0x423e3a, metalness: 0.48, roughness: 0.7, envMap: env, envMapIntensity: 0.2, side: THREE.DoubleSide });
   const heat = new THREE.Color(1.0, 0.42, 0.12).lerp(engColor, 0.55).multiplyScalar(2.2);
   m.defines = { USE_UV: '' };
   m.onBeforeCompile = (sh) => {
@@ -864,7 +864,7 @@ function makeGreebles(ship, S, keepOut = []) {
   const base = THREE.MathUtils.clamp(R * 0.013, 0.12, 1.8);
   const style = ship.style;
   const asym = style === 'pirate';
-  const tries = Math.round(THREE.MathUtils.clamp(R * 11.5, 115, 1350) * ({ sleek: 0.45, pirate: 1.3, armor: 1.0 }[style] || 1));
+  const tries = Math.round(THREE.MathUtils.clamp(R * 6.5, 68, 760) * ({ sleek: 0.4, pirate: 1.15, armor: 0.85 }[style] || 0.85));
   const big = R > 30;
   const excl = [
     ...ship.hardpoints.map((h) => [new THREE.Vector3().fromArray(h.p), 2.6 * h.s + base]),
@@ -884,9 +884,9 @@ function makeGreebles(ship, S, keepOut = []) {
     const hit = S.cast(a, s, pu, pv);
     if (!hit || excl.some(([c, d]) => c.distanceTo(hit.p) < d)) continue;
     const t = r();
-    const kind = style === 'sleek' ? (t < 0.48 ? 'plate' : t < 0.68 ? 'vent' : t < 0.78 ? 'rcs' : t < 0.88 ? 'dome' : big ? 'windows' : 'hatch')
-      : style === 'armor' ? (t < 0.46 ? 'armor' : t < 0.58 ? 'vent' : t < 0.68 ? 'radiator' : t < 0.76 ? 'rcs' : t < 0.84 ? 'hatch' : t < 0.92 ? 'pipe' : big ? 'windows' : 'cluster')
-      : asym && t < 0.28 ? 'scrap' : asym && t < 0.36 ? 'girder' : t < 0.24 ? 'plate' : t < 0.36 ? 'vent' : t < 0.46 ? 'pipe' : t < 0.55 ? 'radiator' : t < 0.63 ? 'rcs' : t < 0.71 ? 'hatch' : t < 0.77 ? 'dome' : t < 0.83 ? (a === 1 && s === 1 ? 'mast' : 'cluster') : t < 0.91 ? 'cluster' : big ? 'windows' : 'plate';
+    const kind = style === 'sleek' ? (t < 0.58 ? 'plate' : t < 0.76 ? 'vent' : t < 0.88 ? 'rcs' : big ? 'windows' : 'hatch')
+      : style === 'armor' ? (t < 0.52 ? 'armor' : t < 0.66 ? 'vent' : t < 0.78 ? 'radiator' : t < 0.88 ? 'rcs' : t < 0.95 ? 'hatch' : 'pipe')
+      : asym && t < 0.28 ? 'scrap' : asym && t < 0.36 ? 'girder' : t < 0.34 ? 'plate' : t < 0.48 ? 'vent' : t < 0.60 ? 'pipe' : t < 0.72 ? 'radiator' : t < 0.82 ? 'rcs' : t < 0.92 ? 'hatch' : big ? 'windows' : 'plate';
     const w = base * (1 + r() * 3), d = kind === 'pipe' ? base * (4 + r() * 8) : base * (1.5 + r() * 5);
     const e = Math.max(w, d) * 0.5;
     let flat = true;

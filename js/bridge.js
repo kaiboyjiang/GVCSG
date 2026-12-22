@@ -896,10 +896,10 @@ const LAYOUT = { fighter, command, civil, clan, combine };
 function interiorMat([color, metalness, roughness], env, U, vertexColors = false) {
   const m = new THREE.MeshStandardMaterial({
     color,
-    metalness: metalness * 0.72,
-    roughness: Math.min(0.95, roughness + 0.16),
+    metalness: metalness * 0.55,
+    roughness: Math.min(0.96, roughness + 0.22),
     envMap: env,
-    envMapIntensity: 0.24,
+    envMapIntensity: 0.14,
     vertexColors,
   });
   m.onBeforeCompile = (sh) => {
@@ -912,9 +912,9 @@ function interiorMat([color, metalness, roughness], env, U, vertexColors = false
           vec3 d = uLP[i] - ipos; float r2 = dot(d, d); vec3 l = d * inversesqrt(r2);
           float att = 1.0 / (1.0 + r2 * 2.5);
           il += uLC[i] * att * (max(dot(normal, l), 0.0) * 0.85 + 0.16);
-          isp += uLC[i] * att * pow(max(dot(iv, reflect(-l, normal)), 0.0), 14.0);
+          isp += uLC[i] * att * pow(max(dot(iv, reflect(-l, normal)), 0.0), 10.0);
         }
-        outgoingLight += diffuseColor.rgb * il + isp * (1.0 - roughnessFactor) * 0.28;
+        outgoingLight += diffuseColor.rgb * il + isp * (1.0 - roughnessFactor) * 0.14;
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => (vertexColors ? 'bridgeInteriorVC' : 'bridgeInterior8');

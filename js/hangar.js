@@ -123,10 +123,10 @@ export class Hangar {
   buildPreview() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1.25, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xc2ccd8, 0x262a30, 1.75));
-    const key = new THREE.DirectionalLight(0xf0f5fb, 4.2); key.position.set(6, 9, 7);
-    const rim = new THREE.DirectionalLight(0xa8bdd6, 2.8); rim.position.set(-7, 3, -8);
-    const fill = new THREE.DirectionalLight(0xc8d2de, 1.6); fill.position.set(-4, -3, 6);
+    scene.add(new THREE.HemisphereLight(0xb0bcc8, 0x1c2026, 0.55));
+    const key = new THREE.DirectionalLight(0xe6edf5, 1.65); key.position.set(6, 9, 7);
+    const rim = new THREE.DirectionalLight(0x98aec4, 0.85); rim.position.set(-7, 3, -8);
+    const fill = new THREE.DirectionalLight(0xb4c0cc, 0.45); fill.position.set(-4, -3, 6);
     scene.add(key, rim, fill);
     const ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.4, 1.8), side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = -2.4;
@@ -174,7 +174,7 @@ export class Hangar {
     const room = new THREE.Mesh(new THREE.BoxGeometry(400, 160, 400), new THREE.MeshBasicMaterial({ color: 0x1d1e21, side: THREE.BackSide }));
     room.position.y = 70;
     s.add(room);
-    const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 6.2, 6.6) });
+    const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.9, 2.0) });
     for (let i = -3; i <= 3; i++) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(6, 2, 300), strip);
       m.position.set(i * 45, 148, 0);
@@ -199,17 +199,17 @@ export class Hangar {
   buildRoom() {
     const env = this.env;
     const fm = dockDeckMaps(512, 81);
-    const wm = hullMaps({ seed: 82, base: [92, 96, 102], accent: [118, 120, 124], accentChance: 0.1, darkChance: 0.22, hazardChance: 0.02, wear: 0.65, normalStrength: 3.0, size: 1024, labels: ['HELION', 'VENT', 'P-07'] });
+    const wm = hullMaps({ seed: 82, base: [86, 90, 96], accent: [108, 112, 116], accentChance: 0.08, darkChance: 0.18, hazardChance: 0.02, wear: 0.55, normalStrength: 1.2, size: 1024, labels: ['HELION', 'VENT', 'P-07'] });
     const hm = hazardStripeMaps(256, 83);
     const km = kaptonFoilMaps(256, 84);
     const M = {
-      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, roughnessMap: fm.roughnessMap, metalness: 0.32, roughness: 0.84, envMap: env, envMapIntensity: 0.32 }),
-      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, roughnessMap: wm.roughnessMap, metalness: 0.36, roughness: 0.8, envMap: env, envMapIntensity: 0.34 }),
-      steel: new THREE.MeshStandardMaterial({ color: 0x727880, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.66, roughness: 0.58, envMap: env, envMapIntensity: 0.4 }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x232529, metalness: 0.5, roughness: 0.76, envMap: env, envMapIntensity: 0.3 }),
-      hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, metalness: 0.16, roughness: 0.86, envMap: env, envMapIntensity: 0.24 }),
-      foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), metalness: 0.74, roughness: 0.46, envMap: env, envMapIntensity: 0.48 }),
-      gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.7, roughness: 0.54, envMap: env, envMapIntensity: 0.44 }),
+      floor: new THREE.MeshStandardMaterial({ map: fm.map, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: fm.roughnessMap, metalness: 0.18, roughness: 0.9, envMap: env, envMapIntensity: 0.14 }),
+      wall: new THREE.MeshStandardMaterial({ map: wm.map, normalMap: wm.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: wm.roughnessMap, metalness: 0.22, roughness: 0.88, envMap: env, envMapIntensity: 0.14 }),
+      steel: new THREE.MeshStandardMaterial({ color: 0x646a72, normalMap: fm.normalMap, normalScale: new THREE.Vector2(0.35, 0.35), metalness: 0.48, roughness: 0.72, envMap: env, envMapIntensity: 0.2 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x202226, metalness: 0.34, roughness: 0.86, envMap: env, envMapIntensity: 0.14 }),
+      hazard: new THREE.MeshStandardMaterial({ map: hm.map, normalMap: hm.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), metalness: 0.1, roughness: 0.92, envMap: env, envMapIntensity: 0.12 }),
+      foil: new THREE.MeshStandardMaterial({ map: km.map, normalMap: km.normalMap, normalScale: new THREE.Vector2(0.85, 0.85), metalness: 0.54, roughness: 0.62, envMap: env, envMapIntensity: 0.22 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0x9c7c32, metalness: 0.48, roughness: 0.68, envMap: env, envMapIntensity: 0.2 }),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.9, 6.2) }),
       strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.2, 3.6) }),
       glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 3) }),
@@ -378,9 +378,9 @@ export class Hangar {
       this.runwayLights.push({ s: b, phase: ph, rate: 0.9 });
     }
     this.scene.add(room);
-    // grounded lighting strictly from ceiling banks, side-wall strips, and repair-stand work lamps
-    this.scene.add(new THREE.HemisphereLight(0x9eaab8, 0x121418, 0.42));
-    const key = new THREE.DirectionalLight(0xeef3f8, 1.85);
+    // subdued, grounded industrial lighting strictly from ceiling banks, side-wall strips, and repair-stand work lamps
+    this.scene.add(new THREE.HemisphereLight(0x8e9aa8, 0x101216, 0.24));
+    const key = new THREE.DirectionalLight(0xe6edf4, 1.05);
     key.position.set(30, 160, 45);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -389,8 +389,8 @@ export class Hangar {
     this.scene.add(key, key.target);
     this.key = key;
     // ceiling high-bay spotlights inside the physical overhead light banks
-    for (const [x, z, c] of [[-95, -100, 0xe8eff8], [95, -100, 0xdce4ee], [-95, 100, 0xdce4ee], [95, 100, 0xe8eff8]]) {
-      const s = new THREE.SpotLight(c, 1.35, 0, 0.62, 0.65, 0);
+    for (const [x, z, c] of [[-95, -100, 0xdce4ee], [95, -100, 0xd2dce6], [-95, 100, 0xd2dce6], [95, 100, 0xdce4ee]]) {
+      const s = new THREE.SpotLight(c, 0.82, 0, 0.62, 0.65, 0);
       s.position.set(x, H - 10, z);
       s.target.position.set(x * 0.2, 0, z * 0.2);
       this.scene.add(s, s.target);
@@ -398,12 +398,12 @@ export class Hangar {
     // side-wall strip fill lights mounted at the wall fixtures
     for (const sx of [-1, 1]) {
       for (const z of [-75, 75]) {
-        const wl = new THREE.PointLight(0xdce6f0, 1.25, 290, 1.4);
+        const wl = new THREE.PointLight(0xd2dce6, 0.7, 270, 1.5);
         wl.position.set(sx * (W - 14), 62, z);
         this.scene.add(wl);
       }
       // repair-stand work lamp pools aimed onto the ship berth
-      const rl = new THREE.PointLight(0xe8eef6, 1.05, 165, 1.6);
+      const rl = new THREE.PointLight(0xe0e8f0, 0.72, 160, 1.6);
       rl.position.set(sx * 102, 37, -45);
       this.scene.add(rl);
     }

@@ -419,21 +419,21 @@ export function stationMaterials(env) {
   const dDeck = dockDeckMaps(512, 61);
   const dWall = dockBulkheadMaps(512, 71);
   const m = {
-    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, roughnessMap: hull.roughnessMap, metalness: 0.36, roughness: 0.78, envMap: env, envMapIntensity: 0.3 }), hull),
-    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, roughnessMap: dark.roughnessMap, metalness: 0.52, roughness: 0.74, envMap: env, envMapIntensity: 0.3 }), dark),
-    metal: new THREE.MeshStandardMaterial({ color: 0x9aa2ac, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), metalness: 0.66, roughness: 0.58, envMap: env, envMapIntensity: 0.4 }),
-    hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, metalness: 0.16, roughness: 0.86, envMap: env, envMapIntensity: 0.24 }),
-    foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.74, roughness: 0.46, envMap: env, envMapIntensity: 0.5 }),
-    dockDeck: new THREE.MeshStandardMaterial({ map: dDeck.map, normalMap: dDeck.normalMap, roughnessMap: dDeck.roughnessMap, metalness: 0.3, roughness: 0.84, envMap: env, envMapIntensity: 0.32 }),
-    dockWall: new THREE.MeshStandardMaterial({ map: dWall.map, normalMap: dWall.normalMap, roughnessMap: dWall.roughnessMap, emissiveMap: dWall.emissiveMap, emissive: new THREE.Color(1.22, 1.3, 1.38), metalness: 0.36, roughness: 0.8, envMap: env, envMapIntensity: 0.3 }),
-    window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, emissiveMap: win.emissiveMap, emissive: new THREE.Color(1.95, 2.02, 2.08), metalness: 0.35, roughness: 0.58, envMap: env, envMapIntensity: 0.3 }),
-    solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, metalness: 0.52, roughness: 0.38, envMap: env, envMapIntensity: 0.52, side: THREE.DoubleSide }),
+    hull: untile(new THREE.MeshStandardMaterial({ map: hull.map, normalMap: hull.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: hull.roughnessMap, metalness: 0.2, roughness: 0.88, envMap: env, envMapIntensity: 0.14 }), hull),
+    dark: untile(new THREE.MeshStandardMaterial({ map: dark.map, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: dark.roughnessMap, metalness: 0.34, roughness: 0.84, envMap: env, envMapIntensity: 0.16 }), dark),
+    metal: new THREE.MeshStandardMaterial({ color: 0x828890, normalMap: dark.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.48, roughness: 0.72, envMap: env, envMapIntensity: 0.2 }),
+    hazard: new THREE.MeshStandardMaterial({ map: haz.map, normalMap: haz.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), metalness: 0.1, roughness: 0.92, envMap: env, envMapIntensity: 0.12 }),
+    foil: new THREE.MeshStandardMaterial({ map: foil.map, normalMap: foil.normalMap, normalScale: new THREE.Vector2(0.85, 0.85), metalness: 0.55, roughness: 0.62, envMap: env, envMapIntensity: 0.24 }),
+    dockDeck: new THREE.MeshStandardMaterial({ map: dDeck.map, normalMap: dDeck.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: dDeck.roughnessMap, metalness: 0.18, roughness: 0.9, envMap: env, envMapIntensity: 0.14 }),
+    dockWall: new THREE.MeshStandardMaterial({ map: dWall.map, normalMap: dWall.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: dWall.roughnessMap, emissiveMap: dWall.emissiveMap, emissive: new THREE.Color(0.95, 1.0, 1.06), metalness: 0.22, roughness: 0.88, envMap: env, envMapIntensity: 0.14 }),
+    window: new THREE.MeshStandardMaterial({ map: win.map, normalMap: win.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), emissiveMap: win.emissiveMap, emissive: new THREE.Color(1.45, 1.5, 1.56), metalness: 0.22, roughness: 0.7, envMap: env, envMapIntensity: 0.16 }),
+    solar: new THREE.MeshStandardMaterial({ map: sol.map, normalMap: sol.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), metalness: 0.36, roughness: 0.56, envMap: env, envMapIntensity: 0.24, side: THREE.DoubleSide }),
     light: new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 5.2, 4.1) }),
     amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 3.1, 0.65) }),
     red: new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 0.6, 0.3) }),
     blue: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.5, 8) }),
     hangar: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.45, 1.2) }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xb8902c, metalness: 0.7, roughness: 0.54, envMap: env, envMapIntensity: 0.45 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0x9c7c32, metalness: 0.48, roughness: 0.68, envMap: env, envMapIntensity: 0.22 }),
   };
   m.light.userData.noShadow = m.amber.userData.noShadow = m.red.userData.noShadow = m.blue.userData.noShadow = m.hangar.userData.noShadow = true;
   return m;
@@ -1894,7 +1894,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
   const stars = makeStars();
   scene.add(stars);
 
-  const sun = new THREE.DirectionalLight(0xeef4fa, 4.2);
+  const sun = new THREE.DirectionalLight(0xe6edf5, 2.55);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   const sc = sun.shadow.camera;
@@ -1908,7 +1908,7 @@ export function buildWorld(renderer, scene, skySize = 512) {
 
   const SM = stationMaterials(env);
   const rustMaps = hullMaps({ seed: 31, base: [88, 56, 42], accent: [150, 42, 24], accentChance: 0.09, darkChance: 0.25, wear: 1.0, rust: 0.92, normalStrength: 3.2 });
-  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, roughnessMap: rustMaps.roughnessMap, metalness: 0.28, roughness: 0.92, envMap: env, envMapIntensity: 0.2 }), rustMaps);
+  SM.rust = untile(new THREE.MeshStandardMaterial({ map: rustMaps.map, normalMap: rustMaps.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: rustMaps.roughnessMap, metalness: 0.16, roughness: 0.94, envMap: env, envMapIntensity: 0.12 }), rustMaps);
   const keepMats = new Set(Object.values(SM));
 
   const dust = makeDust();

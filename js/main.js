@@ -44,7 +44,7 @@ let pixelRatio = prMax;
 renderer.setPixelRatio(outRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -72,8 +72,8 @@ const lensPass = new ShaderPass({
         col.g = texture2D(tDiffuse, uvW).g;
         col.b = texture2D(tDiffuse, uvW - c * ca).b;
       } else col = upscale(tDiffuse, uvW);
-      // high-contrast grade: crush shadows, push highlights
-      col = pow(max(col, 0.0), vec3(1.14)) * 1.12;
+      // restrained industrial filmic grade: grounded shadows, no highlight blow-out
+      col = pow(max(col, 0.0), vec3(1.06));
       vec2 cc = c * vec2(uAspect, 1.0);
       col *= 1.0 - smoothstep(0.35, 1.05, length(cc)) * 0.55;
       col = mix(col, col * vec3(1.5, 0.55, 0.45) + vec3(0.04, 0.0, 0.0), uHit * 0.45 * smoothstep(0.2, 0.9, length(cc)));

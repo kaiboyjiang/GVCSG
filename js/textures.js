@@ -86,7 +86,7 @@ export function hullMaps(opts = {}) {
   const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true }), ro = rough.getContext('2d');
   c.fillStyle = `rgb(${base})`; c.fillRect(0, 0, size, size);
   h.fillStyle = '#808080'; h.fillRect(0, 0, size, size);
-  ro.fillStyle = 'rgb(0,140,0)'; ro.fillRect(0, 0, size, size);
+  ro.fillStyle = 'rgb(0,224,0)'; ro.fillRect(0, 0, size, size);
   const rid = rng((opts.seed || 1) * 7 + 3);
 
   const panels = [];
@@ -105,65 +105,64 @@ export function hullMaps(opts = {}) {
   };
   split(0, 0, size, size, 0);
 
-  const seam = Math.max(2, size / 400);
+  const seam = Math.max(1, size / 680);
   for (const [x, y, w, hh] of panels) {
-    const v = (r() - 0.5) * (opts.toneVar ?? 22);
+    const v = (r() - 0.5) * (opts.toneVar ?? 14);
     let pc = base.map((b) => Math.max(0, Math.min(255, b + v)));
     const roll = r();
     let kind = 1;
-    if (roll < accentChance) { pc = accent.map((a) => a + (r() - 0.5) * 12); kind = 2; }
+    if (roll < accentChance) { pc = accent.map((a) => a + (r() - 0.5) * 10); kind = 2; }
     else if (roll < accentChance + darkChance) { pc = dark; kind = 3; }
     c.fillStyle = `rgb(${pc.map(Math.round)})`;
     c.fillRect(x + seam, y + seam, w - seam * 2, hh - seam * 2);
-    const hv = 128 + (r() - 0.5) * 40;
+    const hv = 128 + (r() - 0.5) * 20;
     h.fillStyle = `rgb(${hv},${hv},${hv})`;
     h.fillRect(x + seam, y + seam, w - seam * 2, hh - seam * 2);
-    const rv = 110 + r() * 80;
+    const rv = 205 + r() * 48;
     // r: per-panel id, g: roughness, b: panel kind (lets untile() recolour panels per tile)
     ro.fillStyle = `rgb(${Math.floor(rid() * 256)},${Math.round(rv)},${kind * 85})`;
     ro.fillRect(x + seam, y + seam, w - seam * 2, hh - seam * 2);
 
-    // bevel highlight on panel edges in height map + subtle bare-metal edge wear
-    h.strokeStyle = 'rgba(255,255,255,0.32)';
+    // subtle bevel on panel edges in height map + restrained edge wear
+    h.strokeStyle = 'rgba(255,255,255,0.16)';
     h.lineWidth = seam;
     h.strokeRect(x + seam * 2, y + seam * 2, w - seam * 4, hh - seam * 4);
-    if (wear > 0.15 && w > size / 24 && hh > size / 24) {
-      c.strokeStyle = `rgba(215,220,226,${(0.08 + wear * 0.14).toFixed(3)})`;
-      c.lineWidth = Math.max(1, seam * 0.55);
+    if (wear > 0.25 && w > size / 20 && hh > size / 20) {
+      c.strokeStyle = `rgba(190,196,204,${(0.03 + wear * 0.05).toFixed(3)})`;
+      c.lineWidth = Math.max(1, seam * 0.5);
       c.strokeRect(x + seam * 1.6, y + seam * 1.6, w - seam * 3.2, hh - seam * 3.2);
     }
 
-    // corner hex-bolt fasteners on structural plates
-    if (w > size / 20 && hh > size / 20 && r() < 0.55) {
-      const bi = Math.max(seam * 3.5, Math.min(w, hh) * 0.1);
-      const br = Math.max(1.5, seam * 1.15);
+    // subtle corner fasteners on larger structural plates
+    if (w > size / 16 && hh > size / 16 && r() < 0.35) {
+      const bi = Math.max(seam * 4, Math.min(w, hh) * 0.1);
+      const br = Math.max(1.0, seam * 0.85);
       for (const [bx, by] of [[x + bi, y + bi], [x + w - bi, y + bi], [x + bi, y + hh - bi], [x + w - bi, y + hh - bi]]) {
-        h.fillStyle = '#383838'; h.beginPath(); h.arc(bx, by, br * 1.45, 0, 7); h.fill();
-        h.fillStyle = '#e0e0e0'; h.beginPath(); h.arc(bx, by, br * 0.9, 0, 7); h.fill();
-        c.fillStyle = 'rgba(24,26,30,0.55)'; c.beginPath(); c.arc(bx, by, br * 1.35, 0, 7); c.fill();
-        c.fillStyle = 'rgba(195,202,210,0.45)'; c.beginPath(); c.arc(bx, by, br * 0.72, 0, 7); c.fill();
+        h.fillStyle = '#555555'; h.beginPath(); h.arc(bx, by, br * 1.2, 0, 7); h.fill();
+        h.fillStyle = '#b4b4b4'; h.beginPath(); h.arc(bx, by, br * 0.7, 0, 7); h.fill();
+        c.fillStyle = 'rgba(24,26,30,0.28)'; c.beginPath(); c.arc(bx, by, br * 1.1, 0, 7); c.fill();
       }
     }
 
     // recessed service hatch / inspection door with latch slots
-    if (w > size / 11 && hh > size / 11 && r() < 0.16) {
+    if (w > size / 10 && hh > size / 10 && r() < 0.12) {
       const hx = x + w * 0.18, hy = y + hh * 0.18, hw = w * 0.64, hhh = hh * 0.64;
-      h.strokeStyle = '#1c1c1c'; h.lineWidth = seam * 1.1; h.strokeRect(hx, hy, hw, hhh);
-      c.strokeStyle = 'rgba(12,14,18,0.75)'; c.lineWidth = seam; c.strokeRect(hx, hy, hw, hhh);
+      h.strokeStyle = '#383838'; h.lineWidth = seam; h.strokeRect(hx, hy, hw, hhh);
+      c.strokeStyle = 'rgba(18,20,24,0.34)'; c.lineWidth = seam; c.strokeRect(hx, hy, hw, hhh);
       // recessed handle / latch bar
-      const lw = Math.min(hw * 0.28, size / 32), lh = Math.max(seam * 1.8, hhh * 0.08);
-      h.fillStyle = '#282828'; h.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
-      c.fillStyle = 'rgba(20,22,26,0.7)'; c.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
+      const lw = Math.min(hw * 0.28, size / 32), lh = Math.max(seam * 1.6, hhh * 0.08);
+      h.fillStyle = '#404040'; h.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
+      c.fillStyle = 'rgba(22,24,28,0.4)'; c.fillRect(hx + hw * 0.5 - lw * 0.5, hy + hhh - lh * 2.2, lw, lh);
     }
 
-    // rivets
-    if (r() < 0.42) {
-      const step = size / 64;
-      h.fillStyle = '#d4d4d4'; c.fillStyle = 'rgba(36,38,42,0.4)';
+    // subtle rivets
+    if (r() < 0.25) {
+      const step = size / 56;
+      h.fillStyle = '#a8a8a8'; c.fillStyle = 'rgba(30,32,36,0.18)';
       for (let px = x + step; px < x + w - step / 2; px += step) {
         for (const py of [y + seam * 4, y + hh - seam * 4]) {
-          h.beginPath(); h.arc(px, py, seam * 0.9, 0, 7); h.fill();
-          c.beginPath(); c.arc(px, py, seam * 0.6, 0, 7); c.fill();
+          h.beginPath(); h.arc(px, py, seam * 0.7, 0, 7); h.fill();
+          c.beginPath(); c.arc(px, py, seam * 0.5, 0, 7); c.fill();
         }
       }
     }
@@ -199,9 +198,9 @@ export function hullMaps(opts = {}) {
     if (r() < 0.06 && w > size / 8 && hh > size / 20) { r(); r(); }
   }
 
-  // seams (grooves)
-  c.strokeStyle = 'rgba(15,15,18,0.85)';
-  h.strokeStyle = '#202020';
+  // seams (clean industrial panel grooves, not bold cartoon outlines)
+  c.strokeStyle = 'rgba(18,20,24,0.38)';
+  h.strokeStyle = '#424242';
   c.lineWidth = h.lineWidth = seam;
   for (const [x, y, w, hh] of panels) {
     c.strokeRect(x + seam / 2, y + seam / 2, w - seam, hh - seam);
@@ -241,7 +240,7 @@ export function hullMaps(opts = {}) {
     }
   }
 
-  const nrm = normalFromHeight(hgt, opts.normalStrength || 2.8);
+  const nrm = normalFromHeight(hgt, opts.normalStrength || 1.15);
   return {
     map: toTexture(col, true),
     normalMap: toTexture(nrm, false),
@@ -331,7 +330,7 @@ export function rockMaps(seed = 7, size = 512, tint = [120, 110, 100]) {
   h.putImageData(himg, 0, 0);
   return {
     map: toTexture(col, true),
-    normalMap: toTexture(normalFromHeight(hgt, 4.0), false),
+    normalMap: toTexture(normalFromHeight(hgt, 2.2), false),
     roughnessMap: toTexture(rough, false),
   };
 }
@@ -431,7 +430,7 @@ export function windowMaps(seed = 11, size = 512) {
   return {
     map: toTexture(col, true),
     emissiveMap: toTexture(em, true),
-    normalMap: toTexture(normalFromHeight(hgt, 2.8), false),
+    normalMap: toTexture(normalFromHeight(hgt, 1.4), false),
   };
 }
 
@@ -527,7 +526,7 @@ export function kaptonFoilMaps(size = 256, seed = 51) {
     h.beginPath(); h.moveTo(g, 0); h.lineTo(g, size); h.stroke();
     h.beginPath(); h.moveTo(0, g); h.lineTo(size, g); h.stroke();
   }
-  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 3.8), false) };
+  return { map: toTexture(col, true), normalMap: toTexture(normalFromHeight(hgt, 1.8), false) };
 }
 
 // Industrial docking bay deck plating: bolted steel floor plates, grated service trenches,
@@ -538,7 +537,7 @@ export function dockDeckMaps(size = 512, seed = 61) {
   const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true }), rg = rough.getContext('2d');
   c.fillStyle = '#3b4048'; c.fillRect(0, 0, size, size);
   h.fillStyle = '#909090'; h.fillRect(0, 0, size, size);
-  rg.fillStyle = 'rgb(165,165,165)'; rg.fillRect(0, 0, size, size);
+  rg.fillStyle = 'rgb(218,218,218)'; rg.fillRect(0, 0, size, size);
 
   const step = size / 8;
   for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) {
@@ -549,7 +548,7 @@ export function dockDeckMaps(size = 512, seed = 61) {
     const hv = 132 + Math.floor(r() * 28);
     h.fillStyle = `rgb(${hv},${hv},${hv})`;
     h.fillRect(px + 2, py + 2, step - 4, step - 4);
-    const rv = 135 + Math.floor(r() * 65);
+    const rv = 200 + Math.floor(r() * 48);
     rg.fillStyle = `rgb(${rv},${rv},${rv})`;
     rg.fillRect(px + 2, py + 2, step - 4, step - 4);
     // panel seam groove
@@ -600,7 +599,7 @@ export function dockDeckMaps(size = 512, seed = 61) {
   }
   return {
     map: toTexture(col, true),
-    normalMap: toTexture(normalFromHeight(hgt, 3.2), false),
+    normalMap: toTexture(normalFromHeight(hgt, 1.45), false),
     roughnessMap: toTexture(rough, false),
   };
 }
@@ -613,7 +612,7 @@ export function dockBulkheadMaps(size = 512, seed = 71) {
   const c = col.getContext('2d'), h = hgt.getContext('2d', { willReadFrequently: true }), rg = rough.getContext('2d'), e = em.getContext('2d');
   c.fillStyle = '#474d56'; c.fillRect(0, 0, size, size);
   h.fillStyle = '#909090'; h.fillRect(0, 0, size, size);
-  rg.fillStyle = 'rgb(148,148,148)'; rg.fillRect(0, 0, size, size);
+  rg.fillStyle = 'rgb(216,216,216)'; rg.fillRect(0, 0, size, size);
   e.fillStyle = '#000'; e.fillRect(0, 0, size, size);
 
   const cols = 8, rows = 4, cw = size / cols, ch = size / rows;
@@ -682,7 +681,7 @@ export function dockBulkheadMaps(size = 512, seed = 71) {
   }
   return {
     map: toTexture(col, true),
-    normalMap: toTexture(normalFromHeight(hgt, 3.0), false),
+    normalMap: toTexture(normalFromHeight(hgt, 1.35), false),
     roughnessMap: toTexture(rough, false),
     emissiveMap: toTexture(em, true),
   };
